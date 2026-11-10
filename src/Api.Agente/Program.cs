@@ -32,6 +32,7 @@ if (args.Contains("--migrar"))
 
 app.UseMiddleware<CorrelacaoMiddleware>();
 app.UsarCorsOrquestrador();
+app.UsarAutenticacaoDoOrquestrador();
 app.MapearSaude();
 app.MapearA2A();
 app.MapearAnalises();

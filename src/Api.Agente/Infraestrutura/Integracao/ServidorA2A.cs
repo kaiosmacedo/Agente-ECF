@@ -22,4 +22,11 @@ internal static class ServidorA2A
         servicos.AddSingleton(provedor => AgenteA2A.Cartao(provedor.GetRequiredService<IOptions<OpcoesA2A>>().Value.UrlPublica));
         return servicos;
     }
+
+    /// <summary>Bearer do orquestrador só nas rotas do A2A, depois do CORS, para o preflight passar (REQ-A2A-010; SQ-13).</summary>
+    public static WebApplication UsarAutenticacaoDoOrquestrador(this WebApplication app)
+    {
+        app.UseWhen(contexto => AutenticacaoDoOrquestrador.Protegido(contexto.Request.Path), ramo => ramo.UseMiddleware<AutenticacaoDoOrquestrador>());
+        return app;
+    }
 }
