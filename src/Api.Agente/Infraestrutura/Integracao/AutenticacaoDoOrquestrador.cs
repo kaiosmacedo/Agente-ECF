@@ -6,8 +6,9 @@ using Microsoft.Extensions.Primitives;
 namespace Api.Agente.Infraestrutura.Integracao;
 
 /// <summary>
-/// Chave Bearer compartilhada do orquestrador no cartão e no RPC do A2A (REQ-A2A-003, REQ-A2A-010). Sem a chave configurada, a integração fica indisponível, nunca aberta. O valor da chave
-/// não aparece em log, resposta nem cartão (SQ-03).
+/// Chave Bearer compartilhada do orquestrador no cartão e no RPC do A2A (REQ-A2A-003, REQ-A2A-010) e no <c>POST /perguntas</c>, que aciona o modelo pago (REQ-CHAVE-004). Sem a chave
+/// configurada, essas rotas ficam indisponíveis, nunca abertas. O valor da chave não aparece em log, resposta nem cartão
+/// (SQ-03).
 /// </summary>
 internal sealed partial class AutenticacaoDoOrquestrador(RequestDelegate proximo, IConfiguration configuracao, ILogger<AutenticacaoDoOrquestrador> logger)
 {
@@ -16,9 +17,15 @@ internal sealed partial class AutenticacaoDoOrquestrador(RequestDelegate proximo
 
     private const string Esquema = "Bearer ";
 
-    /// <summary>O cartão (também servido em <c>/</c> pelo pacote de compatibilidade) e o RPC.</summary>
+    /// <summary>Rota REST das perguntas, que chama o modelo pago (REQ-CHAVE-004).</summary>
+    public const string RotaDasPerguntas = "/perguntas";
+
+    /// <summary>O cartão (também servido em <c>/</c> pelo pacote de compatibilidade), o RPC e as perguntas.</summary>
     public static bool Protegido(PathString caminho) =>
-        caminho == "/" || caminho.StartsWithSegments(AgenteA2A.Rota) || caminho.StartsWithSegments(AgenteA2A.CaminhoDoCartao);
+        caminho == "/"
+        || caminho.StartsWithSegments(AgenteA2A.Rota)
+        || caminho.StartsWithSegments(AgenteA2A.CaminhoDoCartao)
+        || caminho.StartsWithSegments(RotaDasPerguntas);
 
     public async Task InvokeAsync(HttpContext contexto)
     {
@@ -33,7 +40,7 @@ internal sealed partial class AutenticacaoDoOrquestrador(RequestDelegate proximo
         if (string.IsNullOrWhiteSpace(esperada))
         {
             LogIndisponivel(logger, contexto.Request.Path);
-            await Responder(contexto, StatusCodes.Status503ServiceUnavailable, "integracao_indisponivel", "A integração A2A está indisponível: a credencial do serviço não está configurada.");
+            await Responder(contexto, StatusCodes.Status503ServiceUnavailable, "integracao_indisponivel", "A integração está indisponível: a credencial do serviço não está configurada.");
             return;
         }
 
@@ -72,9 +79,9 @@ internal sealed partial class AutenticacaoDoOrquestrador(RequestDelegate proximo
         return contexto.Response.WriteAsync(JsonSerializer.Serialize(new { erro = new { codigo, mensagem } }));
     }
 
-    [LoggerMessage(EventId = 210, Level = LogLevel.Warning, Message = "Chamada A2A recusada em {Caminho}: credencial ausente ou inválida")]
+    [LoggerMessage(EventId = 210, Level = LogLevel.Warning, Message = "Chamada recusada em {Caminho}: credencial ausente ou inválida")]
     private static partial void LogRecusada(ILogger logger, string caminho);
 
-    [LoggerMessage(EventId = 211, Level = LogLevel.Error, Message = "Integração A2A indisponível em {Caminho}: a variável A2A_TOKEN não está configurada")]
+    [LoggerMessage(EventId = 211, Level = LogLevel.Error, Message = "Integração indisponível em {Caminho}: a variável A2A_TOKEN não está configurada")]
     private static partial void LogIndisponivel(ILogger logger, string caminho);
 }

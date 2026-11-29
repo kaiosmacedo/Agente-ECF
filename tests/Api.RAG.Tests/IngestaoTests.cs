@@ -238,11 +238,11 @@ public sealed class IngestaoTests(BancoDeTeste banco) : IClassFixture<BancoDeTes
         Assert.Equal(("embedding", "corr-busca", "2026-11"), consumo);
     }
 
-    [Fact(DisplayName = "REQ-BASE-001 REQ-BASE-002 REQ-BASE-003 Lista por versão, consulta e desativa sem excluir")]
+    [Fact(DisplayName = "REQ-BASE-001 REQ-BASE-002 REQ-BASE-003 REQ-CHAVE-003 Lista por versão, consulta e, ligada por configuração, desativa sem excluir")]
     public async Task Administracao()
     {
         var provedor = new ProvedorFalso();
-        var fabrica = banco.Criar(provedor);
+        var fabrica = banco.Criar(provedor, ("Ingestao:EndpointHabilitado", "true"));
         var servico = fabrica.Services.GetRequiredService<ServicoDeIngestao>();
         using var http = fabrica.CreateClient();
         var cancelamento = TestContext.Current.CancellationToken;

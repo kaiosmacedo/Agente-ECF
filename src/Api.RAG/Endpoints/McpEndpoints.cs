@@ -22,7 +22,8 @@ internal sealed record CorpoDoErro(string Codigo, string Mensagem);
 
 /// <summary>
 /// Ferramentas MCP da base de conhecimento (REQ-RECUP-001 a 006). Sem estado entre chamadas (ADR 0005): cada uma traz
-/// tudo o que precisa. Sem autenticação na primeira versão (SQ-12); o limite de uso fica no serviço de busca.
+/// tudo o que precisa. Atrás da chave do serviço (REQ-CHAVE-001), sem autenticação de usuário na primeira versão (SQ-12);
+/// o limite de uso fica no serviço de busca.
 /// </summary>
 [McpServerToolType]
 internal sealed partial class FerramentasDoManual(ServicoDeBusca busca, IHttpContextAccessor http, ILogger<FerramentasDoManual> logger)

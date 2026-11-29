@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.RAG.Endpoints;
 
-/// <summary>Consulta agregada de consumo (REQ-CONSUMO-005). A restrição por perfil entra na retomada da autenticação (SQ-12).</summary>
+/// <summary>
+/// Consulta agregada de consumo (REQ-CONSUMO-005), atrás da chave do serviço (REQ-CHAVE-001). A restrição por perfil
+/// entra na retomada da autenticação (SQ-12).
+/// </summary>
 internal static class ConsumoEndpoints
 {
     public static IEndpointRouteBuilder MapearConsumo(this IEndpointRouteBuilder rotas)

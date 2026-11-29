@@ -293,7 +293,9 @@ public sealed class McpTests(BancoDeTeste banco) : IClassFixture<BancoDeTeste>
         var b = banco.Criar(new ProvedorFalso(), BuscaLigada);
         var versao = await IngerirAsync(a.Services, VersaoNova(), $"Registro K155 saldos {Guid.NewGuid()}");
         var alternador = new Alternador(a.Server.CreateHandler(), b.Server.CreateHandler());
-        await using var cliente = await Conectar(new HttpClient(alternador) { BaseAddress = new Uri("http://localhost") }, cancelamento);
+        using var http = new HttpClient(alternador) { BaseAddress = new Uri("http://localhost") };
+        http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", FabricaApi.ChaveDeTeste);
+        await using var cliente = await Conectar(http, cancelamento);
 
         await cliente.ListToolsAsync(cancellationToken: cancelamento);
         for (var i = 0; i < 4; i++)
@@ -311,6 +313,11 @@ public sealed class McpTests(BancoDeTeste banco) : IClassFixture<BancoDeTeste>
 
         var erro = Assert.ThrowsAny<Exception>(() => fabrica.CreateClient());
 
-        Assert.Contains("OpenAI:ApiKey", erro.ToString(), StringComparison.Ordinal);
+        // O motivo vem na exceção ou, quando o host já foi descartado no momento em que a fábrica pede o servidor
+        // (ObjectDisposedException), no log "Hosting failed to start": o WebApplicationFactory tem as duas ordens.
+        Assert.True(
+            erro.ToString().Contains("OpenAI:ApiKey", StringComparison.Ordinal)
+            || fabrica.Logs.Registros.Any(registro => registro.TextoCompleto.Contains("OpenAI:ApiKey", StringComparison.Ordinal)),
+            erro.ToString());
     }
 }

@@ -38,14 +38,18 @@ internal sealed class OpcoesDoConhecimento : IValidatableObject
 /// <summary>
 /// Cliente da ferramenta <c>buscar_no_manual</c> 1.0 pelo transporte HTTP sem estado do MCP (ADR 0005). Repete só
 /// timeout, falha de conexão e erro HTTP do servidor, até 2 vezes, com 0,5 e 1 s de espera (D6). Os erros tipados da
-/// ferramenta não são repetidos. Nunca lança por falha da chamada: devolve falha técnica (REQ-CONSULTA-003).
+/// ferramenta não são repetidos. Nunca lança por falha da chamada: devolve falha técnica (REQ-CONSULTA-003). Envia a
+/// chave do serviço de conhecimento, lida de <see cref="VariavelDaChave"/>, no cabeçalho Bearer (REQ-CHAVE-001).
 /// </summary>
 internal sealed partial class ClienteMcpDoManual(
-    IHttpClientFactory fabrica, IOptions<OpcoesDoConhecimento> opcoes, TimeProvider relogio, ILogger<ClienteMcpDoManual> logger) : IConsultaAoManual
+    IHttpClientFactory fabrica, IOptions<OpcoesDoConhecimento> opcoes, IConfiguration configuracao, TimeProvider relogio, ILogger<ClienteMcpDoManual> logger) : IConsultaAoManual
 {
     public const string NomeDoClienteHttp = "conhecimento-mcp";
     public const string Ferramenta = "buscar_no_manual";
     public const string VersaoDoContrato = "1.0";
+
+    /// <summary>A mesma variável que o serviço de conhecimento confere; o valor nunca vai para log (SQ-03).</summary>
+    public const string VariavelDaChave = "CHAVE_DO_RAG";
 
     private static readonly TimeSpan[] Esperas = [TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1)];
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -82,12 +86,23 @@ internal sealed partial class ClienteMcpDoManual(
     {
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(cancelamento);
         limite.CancelAfter(TimeSpan.FromSeconds(opcoes.Value.TimeoutEmSegundos));
+        var cabecalhos = new Dictionary<string, string>();
+        if (pedido.Correlacao is { } correlacao)
+        {
+            cabecalhos[CorrelacaoMiddleware.Cabecalho] = correlacao;
+        }
+
+        if (configuracao[VariavelDaChave] is { } chave && !string.IsNullOrWhiteSpace(chave))
+        {
+            cabecalhos["Authorization"] = $"Bearer {chave}";
+        }
+
         var transporte = new HttpClientTransport(
             new HttpClientTransportOptions
             {
                 Endpoint = new Uri(opcoes.Value.UrlDoServidorMcp),
                 TransportMode = HttpTransportMode.StreamableHttp,
-                AdditionalHeaders = pedido.Correlacao is { } correlacao ? new Dictionary<string, string> { [CorrelacaoMiddleware.Cabecalho] = correlacao } : null,
+                AdditionalHeaders = cabecalhos.Count > 0 ? cabecalhos : null,
             },
             fabrica.CreateClient(NomeDoClienteHttp));
         await using var cliente = await McpClient.CreateAsync(transporte, cancellationToken: limite.Token);

@@ -60,6 +60,8 @@ ECF_COM_ERROS=tests/Api.Agente.Tests/Dados/ecf/ecf-leiaute-12.txt
 
 # Chave sintética do orquestrador só para este teste; a real fica no Vercel (mudança 13, D12; SQ-03).
 CHAVE_A2A=chave-sintetica-de-ci
+# Chave sintética do serviço de conhecimento, idem (mudança fechar-rotas-sem-chave, REQ-CHAVE-001).
+CHAVE_RAG=chave-sintetica-de-ci-rag
 
 # SendMessage com uma ECF do arquivo dado, no contrato do orquestrador v1.0.
 corpo_a2a() {
@@ -117,12 +119,14 @@ testar_migracao() {
 
 # Ferramenta MCP sem estado, sem initialize (ADR 0005), e desligada por padrão (REQ-RECUP-006). A resposta vem em SSE.
 mcp() {
-  curl -fsS -X POST "http://localhost:8080/mcp" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "$1" \
+  curl -fsS -X POST "http://localhost:8080/mcp" -H "Authorization: Bearer $CHAVE_RAG" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d "$1" \
     | sed -n 's/^data: //p'
 }
 
 testar_mcp() {
   local id="$1"
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://localhost:8080/mcp" -H "Content-Type: application/json" -d '{}')" = 401 ] \
+    || falhar "$id" "O MCP respondeu sem a chave do serviço."
   mcp '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | jq -e '[.result.tools[].name] == ["buscar_no_manual"]' > /dev/null \
     || falhar "$id" "O servidor MCP não anunciou buscar_no_manual."
   mcp '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"buscar_no_manual","arguments":{"consulta":"Registro 0000","tipoDocumento":"manual-ecf","versao":"leiaute-12"}}}' \
@@ -144,7 +148,7 @@ for servico in Api.Agente Api.RAG; do
   fi
   subir_banco
   testar_migracao "$imagem" "$variavel"
-  ambiente=(--network "$REDE" -e "$variavel=$CONEXAO" -e "A2A_TOKEN=$CHAVE_A2A")
+  ambiente=(--network "$REDE" -e "$variavel=$CONEXAO" -e "A2A_TOKEN=$CHAVE_A2A" -e "CHAVE_DO_RAG=$CHAVE_RAG")
 
   # Sem PORT: porta 8080, vivacidade em até 30 s e logs em JSON com correlação.
   id=$(docker run -d "${ambiente[@]}" -p 8080:8080 "$imagem")
@@ -159,7 +163,9 @@ for servico in Api.Agente Api.RAG; do
   if [ "$servico" = "Api.Agente" ]; then
     testar_a2a "$id"
   else
-    curl -fsS "http://localhost:8080/consumo" | jq -e '.moeda == "USD" and (.modelos | type == "array")' > /dev/null \
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/consumo")" = 401 ] \
+      || falhar "$id" "GET /consumo respondeu sem a chave do serviço."
+    curl -fsS -H "Authorization: Bearer $CHAVE_RAG" "http://localhost:8080/consumo" | jq -e '.moeda == "USD" and (.modelos | type == "array")' > /dev/null \
       || falhar "$id" "GET /consumo não respondeu."
     curl -fsS "http://localhost:8080/openapi/v1.json" | jq -e '.paths["/consumo"]' > /dev/null \
       || falhar "$id" "O documento OpenAPI não descreve GET /consumo."
@@ -198,8 +204,8 @@ CONEXAO_AGENTE="Host=$BANCO;Database=agente;Username=postgres"
 CONEXAO_RAG="Host=$BANCO;Database=rag;Username=postgres"
 docker run --rm --network "$REDE" -e "ConnectionStrings__Execucoes=$CONEXAO_AGENTE" agente-ecf-api-agente:ci --migrar > /dev/null
 docker run --rm --network "$REDE" -e "ConnectionStrings__Conhecimento=$CONEXAO_RAG" agente-ecf-api-rag:ci --migrar > /dev/null
-docker run -d --name "$RAG" --network "$REDE" -e "ConnectionStrings__Conhecimento=$CONEXAO_RAG" agente-ecf-api-rag:ci > /dev/null
-id=$(docker run -d --network "$REDE" -e "ConnectionStrings__Execucoes=$CONEXAO_AGENTE" -e "A2A_TOKEN=$CHAVE_A2A" -e "Conhecimento__UrlDoServidorMcp=http://$RAG:8080/mcp" -e Perguntas__Habilitada=true -p 8080:8080 agente-ecf-api-agente:ci)
+docker run -d --name "$RAG" --network "$REDE" -e "ConnectionStrings__Conhecimento=$CONEXAO_RAG" -e "CHAVE_DO_RAG=$CHAVE_RAG" agente-ecf-api-rag:ci > /dev/null
+id=$(docker run -d --network "$REDE" -e "ConnectionStrings__Execucoes=$CONEXAO_AGENTE" -e "A2A_TOKEN=$CHAVE_A2A" -e "CHAVE_DO_RAG=$CHAVE_RAG" -e "Conhecimento__UrlDoServidorMcp=http://$RAG:8080/mcp" -e Perguntas__Habilitada=true -p 8080:8080 agente-ecf-api-agente:ci)
 esperar_saude "http://localhost:8080/health/live" 30 || falhar "$id" "A Api.Agente não subiu com a Api.RAG."
 resposta=$(curl -fsS -X POST "http://localhost:8080/a2a" -H "Authorization: Bearer $CHAVE_A2A" -H "Content-Type: application/json" -H "A2A-Version: 1.0" -d "$(corpo_a2a "$ECF_COM_ERROS" 0c6f1f6e-6a4b-4b8e-9d3a-2f7d1c9b5a10)")
 execucao=$(echo "$resposta" | jq -r '.result.task.artifacts[0].parts[0].text | fromjson | .idExecucaoAgente')
@@ -211,7 +217,9 @@ curl -fsS "http://localhost:8080/analises/$execucao" \
 docker logs "$RAG" 2>&1 | jq -e -s 'any(.[]; .Message? == "Busca no manual recusada: busca_desativada")' > /dev/null \
   || falhar "$id" "A Api.RAG não recebeu a chamada MCP da Api.Agente."
 # Pergunta sem arquivo (mudança 17): com a busca desligada na Api.RAG, a resposta é consulta_indisponivel, sem falha.
-curl -fsS -X POST "http://localhost:8080/perguntas" -H "Content-Type: application/json" -d '{"pergunta":"O que \u00e9 o Registro 0000 da ECF?"}' \
+[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://localhost:8080/perguntas" -H "Content-Type: application/json" -d '{"pergunta":"x"}')" = 401 ] \
+  || falhar "$id" "POST /perguntas respondeu sem a chave (REQ-CHAVE-004)."
+curl -fsS -X POST "http://localhost:8080/perguntas" -H "Authorization: Bearer $CHAVE_A2A" -H "Content-Type: application/json" -d'{"pergunta":"O que \u00e9 o Registro 0000 da ECF?"}' \
   | jq -e '.versaoContrato == "1.0" and .status == "erro" and .erro.codigo == "consulta_indisponivel" and .versaoDoManual == "leiaute-12"' > /dev/null \
   || falhar "$id" "A pergunta pelo REST não chegou à busca da Api.RAG."
 docker rm -f "$id" "$RAG" > /dev/null

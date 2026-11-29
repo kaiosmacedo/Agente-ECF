@@ -5,6 +5,7 @@ using Api.RAG.Infraestrutura.Consumo;
 using Api.RAG.Infraestrutura.Hospedagem;
 using Api.RAG.Infraestrutura.Observabilidade;
 using Api.RAG.Infraestrutura.Persistencia;
+using Api.RAG.Infraestrutura.Seguranca;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,7 @@ if (args.Contains("--ingerir") || args.Contains("--avaliar"))
 }
 
 app.UseMiddleware<CorrelacaoMiddleware>();
+app.UsarChaveDoServico();
 app.MapearSaude();
 app.MapearConsumo();
 app.MapearDocumentos();

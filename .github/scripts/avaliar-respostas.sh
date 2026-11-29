@@ -23,6 +23,7 @@ PERGUNTAS="$RAIZ/docs/avaliacao/perguntas-respostas.json"
 PORTA="${PORTA:-18090}"
 REDE=agente-ecf-avaliacao
 CHAVE_A2A=chave-sintetica-de-avaliacao
+CHAVE_RAG=chave-sintetica-de-avaliacao-rag
 temporario=$(mktemp -d)
 RESULTADO="${RESULTADO:-$temporario/resultado.json}"
 
@@ -82,12 +83,12 @@ docker run --rm --network "$REDE" -e ConnectionStrings__Execucoes="$CONEXAO_EXEC
   || parar "as migrações da Api.Agente falharam."
 
 docker run -d --name agente-ecf-aval-rag --network "$REDE" \
-  -e OpenAI__ApiKey -e ConnectionStrings__Conhecimento -e Busca__Habilitada=true -e Observabilidade__NivelMinimo=Warning \
+  -e OpenAI__ApiKey -e ConnectionStrings__Conhecimento -e Busca__Habilitada=true -e CHAVE_DO_RAG="$CHAVE_RAG" -e Observabilidade__NivelMinimo=Warning \
   agente-ecf-rag-avaliacao > /dev/null
 docker run -d --name agente-ecf-aval-agente --network "$REDE" -p "127.0.0.1:$PORTA:8080" \
   -e OpenAI__ApiKey -e ConnectionStrings__Execucoes="$CONEXAO_EXECUCOES" \
   -e Conhecimento__UrlDoServidorMcp=http://agente-ecf-aval-rag:8080/mcp \
-  -e Perguntas__Habilitada=true -e Llm__Habilitada=true -e A2A_TOKEN="$CHAVE_A2A" \
+  -e Perguntas__Habilitada=true -e Llm__Habilitada=true -e A2A_TOKEN="$CHAVE_A2A" -e CHAVE_DO_RAG="$CHAVE_RAG" \
   -e Observabilidade__NivelMinimo=Warning \
   agente-ecf-agente-avaliacao > /dev/null
 unset OpenAI__ApiKey ConnectionStrings__Conhecimento
@@ -117,7 +118,7 @@ def postar(caminho, corpo, cabecalhos=None):
 
 resultados = []
 for item in conjunto["perguntas"]:
-    resposta, ms = postar("/perguntas", {"pergunta": item["pergunta"]})
+    resposta, ms = postar("/perguntas", {"pergunta": item["pergunta"]}, {"Authorization": f"Bearer {chave}"})
     paginas = sorted({fonte["pagina"] for fonte in resposta.get("fontes", [])})
     resultados.append({**item, "status": resposta["status"], "erro": (resposta.get("erro") or {}).get("codigo"),
                        "paginasCitadas": paginas, "resposta": resposta["resposta"], "idPergunta": resposta["idPergunta"],

@@ -6,8 +6,9 @@ using Microsoft.Extensions.Options;
 namespace Api.RAG.Endpoints;
 
 /// <summary>
-/// Ingestão e administração da base (REQ-INGEST-001 a 003, REQ-BASE-001 a 003). A restrição a administradores entra na
-/// retomada da autenticação (SQ-12). O envio aciona provedor pago, então só existe se for ligado por configuração.
+/// Ingestão e administração da base (REQ-INGEST-001 a 003, REQ-BASE-001 a 003), todas atrás da chave do serviço
+/// (REQ-CHAVE-001). A restrição a administradores entra na retomada da autenticação (SQ-12). As rotas que mudam a base,
+/// o envio, que aciona provedor pago, e a desativação, só existem se forem ligadas por configuração (REQ-CHAVE-003).
 /// </summary>
 internal static class DocumentosEndpoints
 {
@@ -15,11 +16,11 @@ internal static class DocumentosEndpoints
     {
         rotas.MapGet("/documentos", ListarAsync).WithName("ListarDocumentos");
         rotas.MapGet("/documentos/{id:guid}", ConsultarAsync).WithName("ConsultarDocumento");
-        rotas.MapPost("/documentos/{id:guid}/desativar", DesativarAsync).WithName("DesativarDocumento");
 
         if (rotas.ServiceProvider.GetRequiredService<IOptions<OpcoesDaIngestao>>().Value.EndpointHabilitado)
         {
             rotas.MapPost("/documentos", IngerirAsync).WithName("IngerirDocumento").DisableAntiforgery();
+            rotas.MapPost("/documentos/{id:guid}/desativar", DesativarAsync).WithName("DesativarDocumento");
         }
 
         return rotas;

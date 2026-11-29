@@ -10,8 +10,9 @@ namespace Api.Agente.Endpoints;
 internal sealed record PedidoDePerguntaRest(string? Pergunta, string? VersaoDoManual);
 
 /// <summary>
-/// Perguntas sobre a ECF pela API REST (REQ-PERGUNTA-008; REQ-DOCAPI-004), abertas como os demais endpoints REST
-/// (SQ-12). Usa o mesmo serviço do A2A, então a resposta, as fontes e o status são os mesmos nos dois canais.
+/// Perguntas sobre a ECF pela API REST (REQ-PERGUNTA-008; REQ-DOCAPI-004), com a mesma chave Bearer do A2A, porque
+/// acionam o modelo pago (REQ-CHAVE-004). Usa o mesmo serviço do A2A, então a resposta, as fontes e o status são os
+/// mesmos nos dois canais.
 /// </summary>
 internal static class PerguntasEndpoints
 {

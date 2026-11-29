@@ -26,7 +26,10 @@ internal static class ServidorA2A
         return servicos;
     }
 
-    /// <summary>Bearer do orquestrador só nas rotas do A2A, depois do CORS, para o preflight passar (REQ-A2A-010; SQ-13).</summary>
+    /// <summary>
+    /// Bearer do orquestrador só nas rotas do A2A e nas perguntas, depois do CORS, para o preflight passar (REQ-A2A-010;
+    /// REQ-CHAVE-004; SQ-13).
+    /// </summary>
     public static WebApplication UsarAutenticacaoDoOrquestrador(this WebApplication app)
     {
         app.UseWhen(contexto => AutenticacaoDoOrquestrador.Protegido(contexto.Request.Path), ramo => ramo.UseMiddleware<AutenticacaoDoOrquestrador>());

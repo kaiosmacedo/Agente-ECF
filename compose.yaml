@@ -14,6 +14,7 @@ services:
     environment:
       A2A__UrlPublica: ${A2A_URL_PUBLICA:-http://agente-ecf:8080/a2a}
       A2A_TOKEN: ${A2A_TOKEN:-}
+      CHAVE_DO_RAG: ${CHAVE_DO_RAG:-}
       ConnectionStrings__Execucoes: Host=banco-execucoes;Database=execucoes;Username=agente_ecf
       Telemetria__Endpoint: ${TELEMETRIA_ENDPOINT:-}
     depends_on:

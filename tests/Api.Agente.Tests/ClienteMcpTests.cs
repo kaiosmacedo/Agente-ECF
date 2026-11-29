@@ -6,6 +6,7 @@ using Api.Agente.Infraestrutura.Conhecimento;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -32,6 +33,8 @@ public sealed class ClienteMcpTests
 
         public string? CorrelacaoRecebida { get; set; }
 
+        public string? AutorizacaoRecebida { get; set; }
+
         public Dictionary<string, string?> Argumentos { get; } = [];
     }
 
@@ -44,6 +47,7 @@ public sealed class ClienteMcpTests
         {
             Interlocked.Increment(ref roteiro.Chamadas);
             roteiro.CorrelacaoRecebida = http.HttpContext?.Request.Headers["X-Correlation-Id"].ToString();
+            roteiro.AutorizacaoRecebida = http.HttpContext?.Request.Headers.Authorization.ToString();
             roteiro.Argumentos["tipoDocumento"] = tipoDocumento;
             roteiro.Argumentos["versao"] = versao;
             roteiro.Argumentos["codigo"] = codigo;
@@ -105,9 +109,13 @@ public sealed class ClienteMcpTests
         return (servidor, roteiro);
     }
 
-    private static ClienteMcpDoManual Cliente(Func<HttpMessageHandler> handler, int timeout = 10) => new(
+    /// <summary>Chave sintética do serviço de conhecimento, só dos testes (REQ-CHAVE-001).</summary>
+    private const string ChaveDoRag = "chave-sintetica-de-teste-do-rag";
+
+    private static ClienteMcpDoManual Cliente(Func<HttpMessageHandler> handler, int timeout = 10, string? chave = ChaveDoRag) => new(
         new FabricaDeHttp(handler),
         Options.Create(new OpcoesDoConhecimento { UrlDoServidorMcp = "http://conhecimento.teste/mcp", TimeoutEmSegundos = timeout }),
+        new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [ClienteMcpDoManual.VariavelDaChave] = chave }).Build(),
         TimeProvider.System,
         NullLogger<ClienteMcpDoManual>.Instance);
 
@@ -115,12 +123,12 @@ public sealed class ClienteMcpTests
 
     private static PedidoDeTrechos Pedido() => new("Registro 0000, campo COD_VER: valor fora da lista.", "manual-ecf", "leiaute-12", "0000", Execucao, "corr-cliente");
 
-    private static async Task<(RespostaDaConsulta Resposta, Roteiro Roteiro)> Consultar(string modo, int timeout = 10)
+    private static async Task<(RespostaDaConsulta Resposta, Roteiro Roteiro)> Consultar(string modo, int timeout = 10, string? chave = ChaveDoRag)
     {
         var (servidor, roteiro) = await ServidorFalso(modo);
         await using (servidor)
         {
-            var resposta = await Cliente(() => servidor.GetTestServer().CreateHandler(), timeout).BuscarAsync(Pedido(), TestContext.Current.CancellationToken);
+            var resposta = await Cliente(() => servidor.GetTestServer().CreateHandler(), timeout, chave).BuscarAsync(Pedido(), TestContext.Current.CancellationToken);
             return (resposta, roteiro);
         }
     }
@@ -142,6 +150,22 @@ public sealed class ClienteMcpTests
         var (_, roteiro) = await Consultar("trechos");
 
         Assert.Equal("corr-cliente", roteiro.CorrelacaoRecebida);
+    }
+
+    [Fact(DisplayName = "REQ-CHAVE-001 A chave do serviço de conhecimento vai no cabeçalho Bearer da chamada MCP")]
+    public async Task ChaveNoCabecalho()
+    {
+        var (_, roteiro) = await Consultar("trechos");
+
+        Assert.Equal($"Bearer {ChaveDoRag}", roteiro.AutorizacaoRecebida);
+    }
+
+    [Fact(DisplayName = "REQ-CHAVE-001 Sem a chave configurada, a chamada MCP sai sem cabeçalho Bearer")]
+    public async Task SemChaveConfigurada()
+    {
+        var (_, roteiro) = await Consultar("trechos", chave: null);
+
+        Assert.True(string.IsNullOrEmpty(roteiro.AutorizacaoRecebida));
     }
 
     [Theory(DisplayName = "REQ-CONSULTA-007 Os erros tipados da ferramenta viram o desfecho certo, sem repetir a chamada")]

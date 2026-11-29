@@ -263,6 +263,37 @@ public sealed class AutenticacaoOrquestradorTests
         Assert.Equal(HttpStatusCode.OK, saude.StatusCode);
     }
 
+    [Fact(DisplayName = "REQ-CHAVE-004 O POST /perguntas pede a chave do A2A, e o documento OpenAPI declara o Bearer nele")]
+    public async Task PerguntasPedemAChave()
+    {
+        using var fabrica = new FabricaApi();
+        using var semChave = SemChave(fabrica);
+        using var chaveErrada = ComCabecalho(fabrica, "Bearer chave-errada");
+        using var documento = JsonDocument.Parse(await fabrica.CreateClient().GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative), Cancelamento));
+
+        using var sem = await semChave.PostAsync(new Uri("/perguntas", UriKind.Relative), Pergunta(), Cancelamento);
+        using var errada = await chaveErrada.PostAsync(new Uri("/perguntas", UriKind.Relative), Pergunta(), Cancelamento);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, sem.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, errada.StatusCode);
+        Assert.Contains("Bearer", sem.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal);
+        Assert.True(documento.RootElement.GetProperty("paths").GetProperty("/perguntas").GetProperty("post").TryGetProperty("security", out _));
+    }
+
+    [Theory(DisplayName = "REQ-CHAVE-004 Sem a chave configurada, o POST /perguntas fica indisponível, nunca aberto")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task PerguntasSemChaveConfigurada(string configurada)
+    {
+        using var fabrica = new FabricaApi().Com(builder => builder.UseSetting("A2A_TOKEN", configurada));
+        using var cliente = fabrica.CreateClient();
+
+        using var resposta = await cliente.PostAsync(new Uri("/perguntas", UriKind.Relative), Pergunta(), Cancelamento);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, resposta.StatusCode);
+    }
+
+    private static StringContent Pergunta() => new("""{"pergunta":"O que é o Registro 0000 da ECF?"}""", Encoding.UTF8, "application/json");
     [Theory(DisplayName = "REQ-A2A-010 Só um cabeçalho Bearer com a chave exata vale")]
     [InlineData("Bearer chave", true)]
     [InlineData("bearer chave", true)]

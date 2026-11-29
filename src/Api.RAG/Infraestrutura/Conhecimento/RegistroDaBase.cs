@@ -20,7 +20,10 @@ internal sealed class OpcoesDaIngestao : IValidatableObject
 {
     public const string Secao = "Ingestao";
 
-    /// <summary>Endpoint público que aciona provedor pago fica desligado, salvo se ligado de propósito (SQ-12).</summary>
+    /// <summary>
+    /// As rotas que mudam a base, o envio, que aciona provedor pago, e a desativação, ficam desligadas, salvo se ligadas
+    /// de propósito (SQ-12; REQ-CHAVE-003).
+    /// </summary>
     public bool EndpointHabilitado { get; init; }
 
     [Range(1, 100_000_000)]
