@@ -18,7 +18,8 @@ concurrency:
 jobs:
   publicar:
     name: Publicar ${{ matrix.servico.nome }}
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # Desligado por padrão: publica só com a variável PUBLICAR_EM_PRODUCAO=true e os segredos do Environment producao.
+    if: vars.PUBLICAR_EM_PRODUCAO == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: producao
