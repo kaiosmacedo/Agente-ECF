@@ -6,6 +6,18 @@ An AI agent that checks **ECF (Escrituração Contábil Fiscal)** files, the Bra
 
 > Portfolio project by Kaio Macedo, who works in accounting and tax. All data in this repository is synthetic: the test ECF files use the sample CNPJ and CPF from the manuals.
 
+## Live demo
+
+<p align="center">
+  <a href="https://agente-ecf-agente.vercel.app/swagger">
+    <img src="assets/agente-ecf.png" alt="An ECF file goes into the agent by REST or A2A; the agent searches the official manuals over MCP (RAG on PgVector) and answers HTTP 201 with the verdict recusado, the finding EST-CAMPO-006 on line 1 and the manual page, 63" width="100%" />
+  </a>
+</p>
+
+The API is live, and the analysis needs no key. Open the [Swagger](https://agente-ecf-agente.vercel.app/swagger), pick `POST /analises` → `Try it out` and send the synthetic ECF [`01-valor-fora-da-lista.txt`](tests/Api.Agente.Tests/Dados/ecf/gabarito/01-valor-fora-da-lista.txt). In about five seconds you get the answer in the picture: HTTP 201, the verdict `recusado` (rejected), the finding `EST-CAMPO-006` on line 1 and the manual page behind it. The other examples and their expected results are in [docs/demonstracao-ecf.md](docs/demonstracao-ecf.md).
+
+> The demo is public and keeps the analyses it receives: send synthetic files only. `POST /perguntas` and A2A require a key and are not part of it.
+
 ## What it does
 
 - **Intake and layout:** receives the ECF over REST (`POST /analises`) or A2A, recognizes the file, identifies the layout version and rejects anything that is not an ECF.
@@ -22,7 +34,7 @@ An AI agent that checks **ECF (Escrituração Contábil Fiscal)** files, the Bra
 | **Api.Agente** | Runs the analysis in nine steps, exposes REST (`/analises`, `/perguntas` and Swagger at `/swagger`) and A2A (`/.well-known/agent-card.json` and `/a2a`) and records each run in PostgreSQL. |
 | **Api.RAG** | Knowledge base of the official manuals: PDF ingestion, passages and embeddings in PostgreSQL with PgVector, and search over MCP at `/mcp`. |
 
-Both services are .NET 10 (ASP.NET Core) containers, published to Vercel through CI/CD (ADR 0002). They have JSON logs, correlation through `X-Correlation-Id`, traces and metrics with OpenTelemetry and health checks. They talk only over MCP, and each one owns its data.
+Both services are .NET 10 (ASP.NET Core) containers, live on Vercel. Production is published by a private pipeline, on every merge and with the owner's approval; here, GitHub Actions runs only CI, and CD (`cd.yml`) is turned off. ADR 0002 records the original decision to publish from GitHub. They have JSON logs, correlation through `X-Correlation-Id`, traces and metrics with OpenTelemetry and health checks. They talk only over MCP, and each one owns its data.
 
 `POST /perguntas`, A2A and the Api.RAG routes require a service Bearer key. This version has no user authentication (rule SQ-12 of the constitution), so the services only take synthetic or anonymized data.
 
