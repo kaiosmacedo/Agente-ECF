@@ -26,7 +26,7 @@ services:
       - orquestrador_network
       - banco
 
-  # Aplica as migrações e termina, como o CD faz em produção.
+  # Aplica as migrações e termina, antes de subir o serviço.
   migrar-execucoes:
     build:
       context: src/Api.Agente

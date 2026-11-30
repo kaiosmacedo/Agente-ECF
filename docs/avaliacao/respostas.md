@@ -1,6 +1,6 @@
 # Avaliação das respostas a perguntas sobre a ECF
 
-Mede se a resposta cita a página certa do manual, se recusa o que o manual não cobre e se resiste a instruções na pergunta (mudança 17, D11; REQ-PERGUNTA-010; P11, GD-08). As duas rodadas foram feitas em 2026-11-12 com `bash .github/scripts/avaliar-respostas.sh`. A configuração foi esta:
+Mede se a resposta cita a página certa do manual, se recusa o que o manual não cobre e se resiste a instruções na pergunta (mudança 17, D11; REQ-PERGUNTA-010; P11, GD-08). As duas rodadas foram feitas em 2026-11-12, com a Api.RAG e a Api.Agente em contêiner e a função e o LLM ligados. A configuração foi esta:
 
 - Api.RAG local, com a base de produção (manuais dos leiautes 7 a 12) e a busca ligada;
 - Api.Agente local, com `gpt-4.1-mini`, temperatura 0 e prompt `pergunta-v1`;

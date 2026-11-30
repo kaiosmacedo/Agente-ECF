@@ -24,8 +24,8 @@ context: |
   Roteiro: docs/roteiro.md (ordem das mudanças, dependências, DPs, skills e prefixos de requisito).
   Specs organizadas por domínio: plataforma/ (os dois serviços), agente/ (Api.Agente),
   rag/ (Api.RAG) e integracao/ (outros agentes, como o orquestrador).
-  Skills de apoio do desenvolvimento (só github-versionamento e vercel-dotnet-pgvector-atlas ficam
-  em .claude/skills/; as demais ficam fora deste repositório): testes-agentes-ia, controle-custos-llm, rag-pgvector, mcp-client-server,
+  Skills de apoio do desenvolvimento (só github-versionamento fica
+  em .claude/skills/; as demais ficam fora deste repositório): vercel-dotnet-pgvector-atlas, testes-agentes-ia, controle-custos-llm, rag-pgvector, mcp-client-server,
   semantic-kernel-tools, memoria-mongodb, orquestrador-a2a-contrato, orquestrador-a2a-implementacao e
   orquestrador-cors-rest-a2a. Cada uma declara pré-condições (ADRs e DPs).
 

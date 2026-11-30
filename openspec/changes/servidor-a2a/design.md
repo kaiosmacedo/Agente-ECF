@@ -78,7 +78,7 @@ O SDK v1.0 lê as capacidades do cartão: `SendStreamingMessage` e `SubscribeToT
 
 ### D7. Cartão
 
-`supportedInterfaces` com `JSONRPC` e versão `1.0`, skill `analisar_documentos` e modos `text/plain` e `application/json`, porque o SDK recusa uma parte cujo tipo não esteja no cartão. A cópia versionada fica em `docs/contratos/agent-card.json` (GD-01), e um teste compara. `url` vem de `A2A:UrlPublica`, com padrão `http://localhost:8080/a2a`; o valor de produção fica em `appsettings.Production.json`, por não ser segredo.
+`supportedInterfaces` com `JSONRPC` e versão `1.0`, skill `analisar_documentos` e modos `text/plain` e `application/json`, porque o SDK recusa uma parte cujo tipo não esteja no cartão. A cópia versionada fica em `docs/contratos/agent-card.json` (GD-01), e um teste compara. `url` vem de `A2A:UrlPublica`, com padrão `http://localhost:8080/a2a`; o valor de produção vem da configuração do ambiente.
 
 ### D8. CORS (SQ-13)
 

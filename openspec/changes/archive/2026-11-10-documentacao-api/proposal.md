@@ -1,10 +1,10 @@
 # Proposal: Documentação da API com Swagger
 
-> **Estado:** pedido de Kaio Macedo em 2026-11-10: "Gere essa url exibindo a documentação do API com o swagger", com o endereço `https://agente-ecf-agente.vercel.app/swagger`. Mudança sem regra de domínio, com os artefatos gerados de uma vez (constitution, 6.1). Kaio Macedo pediu a implementação em seguida: "Sim, implementar".
+> **Estado:** pedido de Kaio Macedo em 2026-11-10: "Gere essa url exibindo a documentação do API com o swagger", com o endereço `/swagger` da produção. Mudança sem regra de domínio, com os artefatos gerados de uma vez (constitution, 6.1). Kaio Macedo pediu a implementação em seguida: "Sim, implementar".
 
 ## Why
 
-A Api.Agente já publica o documento OpenAPI em `/openapi/v1.json`, mas não há página para lê-lo nem para testar as rotas. Quem integra o agente, como o orquestrador e outros agentes, precisa de um endereço com a documentação navegável. Além disso, o documento anuncia o servidor como `http://agente-ecf-agente.vercel.app/`, o que faria as chamadas de teste de uma página de documentação falharem em produção, que só aceita https.
+A Api.Agente já publica o documento OpenAPI em `/openapi/v1.json`, mas não há página para lê-lo nem para testar as rotas. Quem integra o agente, como o orquestrador e outros agentes, precisa de um endereço com a documentação navegável. Além disso, o documento anuncia o servidor de produção com `http://`, o que faria as chamadas de teste de uma página de documentação falharem em produção, que só aceita https.
 
 ## What Changes
 

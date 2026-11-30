@@ -7,7 +7,9 @@
 | Responsáveis | Kaio Macedo (decisão), assistente de IA (redação) |
 | Decisões pendentes resolvidas | DP-18 |
 | Princípios relacionados | P15, RA-01, RA-02, RA-09, SQ-03, SQ-06, SQ-07, SQ-08, SQ-11 |
-| Substitui / Substituído por | Decisões 3 a 5 substituídas pelo [ADR 0006](0006-ci-cd-no-azure-pipelines.md) em 2026-11-29; as decisões 1, 2 e 6 continuam valendo |
+| Substitui / Substituído por | — |
+
+> Registro histórico. Este repositório é um portfólio e não publica nada: o workflow de CD, a configuração de hospedagem e os segredos descritos aqui não fazem parte dele.
 
 ## Contexto
 
@@ -26,7 +28,7 @@ Fatos da plataforma, segundo o [guia do Vercel sobre contêineres](https://verce
 2. **Ambientes:** apenas produção. A integração Git do Vercel não publica; PRs e branches não geram deploy.
 3. **CI:** GitHub Actions, workflow `CI`, com os checks obrigatórios `OpenSpec` e `.NET` (constitution 6.8). O job `.NET` inclui a construção e o teste das imagens de contêiner.
 4. **CD:** workflow `cd.yml`, disparado após o `CI` concluir com sucesso em push na `main`. Publica cada serviço com a Vercel CLI em versão fixa (`vercel deploy --prod`) e verifica `GET /health/live` em produção, falhando se não houver HTTP 200 em 60 segundos.
-5. **Segredos:** `VERCEL_TOKEN`, `VERCEL_ORG_ID` e os IDs dos projetos ficam em segredos do GitHub Environment `producao`, cadastrados pelo responsável. Segredos da aplicação ficam nas variáveis de ambiente do Vercel.
+5. **Segredos:** o token e os identificadores da publicação ficam em segredos de um ambiente protegido do CI, cadastrados pelo responsável. Segredos da aplicação ficam nas variáveis de ambiente da hospedagem.
 6. **MCP e A2A:** antes das mudanças `recuperacao-mcp` e `servidor-a2a`, uma prova de conceito confirma se o Vercel suporta o transporte com streaming exigido. Se não suportar, um novo ADR define host persistente para o serviço afetado.
 
 ## Alternativas consideradas
@@ -34,7 +36,7 @@ Fatos da plataforma, segundo o [guia do Vercel sobre contêineres](https://verce
 | Alternativa | Vantagens | Desvantagens | Motivo da rejeição |
 | --- | --- | --- | --- |
 | Integração Git nativa do Vercel | Sem workflow de CD nem token no GitHub. | Publica sem esperar o CI; gera previews; verificação de saúde separada. | Contraria E04 e a exigência de deploy só após verificações aprovadas. |
-| Azure Container Apps | Contêineres persistentes, streaming e WebSocket documentados. | Outra plataforma para a equipe; custo e configuração próprios. | O responsável escolheu o Vercel; fica como alternativa se o beta ou o streaming não atenderem. |
+| Contêineres persistentes em outra nuvem | Streaming e WebSocket documentados. | Outra plataforma para a equipe; custo e configuração próprios. | O responsável escolheu o Vercel; fica como alternativa se o beta ou o streaming não atenderem. |
 | Um projeto Vercel com vários serviços (`services` no `vercel.json`) | Um único projeto. | Roteamento e build compartilhados entre serviços independentes. | Projetos separados preservam a independência dos serviços (P15). |
 
 ## Consequências
@@ -42,7 +44,7 @@ Fatos da plataforma, segundo o [guia do Vercel sobre contêineres](https://verce
 - O deploy fica auditável no GitHub, depois do CI, com verificação de saúde em produção.
 - Não há ambiente de preview; a validação antes da produção depende do CI e dos testes.
 - A dependência de um runtime em beta exige acompanhamento; a verificação pós-deploy e esta revisão prevista mitigam o risco.
-- O responsável precisa criar os projetos, o token e os segredos, com o passo a passo de `docs/ci-cd.md`.
+- O responsável precisa criar os projetos, o token e os segredos.
 
 ## Verificação
 

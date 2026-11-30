@@ -28,7 +28,7 @@ Métricas de tokens e custos entram na mudança 04.
 
 | ID | Pergunta | Resposta | Fonte ou responsável | Data | Bloqueante |
 | --- | --- | --- | --- | --- | --- |
-| E01 | Para onde exportar em produção (por exemplo, Grafana Cloud ou Azure Monitor)? Sem destino, a telemetria fica desligada em produção e os logs continuam no Vercel. | — | Kaio Macedo | — | Não |
+| E01 | Para onde exportar em produção (por exemplo, Grafana Cloud ou outro destino OTLP)? Sem destino, a telemetria fica desligada em produção e os logs continuam no Vercel. | — | Kaio Macedo | — | Não |
 
 ## Fontes oficiais
 

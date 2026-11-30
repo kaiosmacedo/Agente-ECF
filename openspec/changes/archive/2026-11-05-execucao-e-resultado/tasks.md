@@ -59,7 +59,7 @@ Skill: vercel-dotnet-pgvector-atlas
 
 Skill: vercel-dotnet-pgvector-atlas
 
-- [x] 8.1 **(com Kaio Macedo)** Criar o banco no Neon, de preferência pela integração do Vercel com o projeto `agente-ecf-agente`; verificar que o banco existe e usa TLS.
+- [x] 8.1 **(com Kaio Macedo)** Criar o banco no Neon, de preferência pela integração do Vercel com o projeto da Api.Agente; verificar que o banco existe e usa TLS.
 - [x] 8.2 **(Kaio Macedo)** Cadastrar `ConnectionStrings__Execucoes` no Vercel e o segredo da migração no GitHub Environment `producao`; verificar com `vercel env ls` e no ambiente, sem exibir o valor (SQ-03).
 - [x] 8.3 Depois do merge, verificar que o CD aplicou a migração e publicou, que `/health/ready` responde 200 e que `SendMessage` e `GET /analises/{id}` funcionam em produção com dados sintéticos.
 

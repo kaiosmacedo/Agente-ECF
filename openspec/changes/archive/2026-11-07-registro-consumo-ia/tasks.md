@@ -8,7 +8,7 @@ Skill: vercel-dotnet-pgvector-atlas
 
 - [x] 1.1 Adicionar Dapper, Npgsql, `Migrador`, `--migrar`, `ConnectionStrings:Conhecimento` validada e o banco em `/health/ready` (D1); verificar com Testcontainers a migração, a repetição, a execução simultânea e a recusa sem a conexão.
 - [x] 1.2 Aplicar a migração da Api.RAG no CD e subir o banco no teste de contêineres (D1); verificar localmente e no CI.
-- [x] 1.3 Fazer `cadastrar-banco-neon.sh` receber o serviço como parâmetro (D1); verificar com ferramentas e valores falsos.
+- [x] 1.3 Fazer o script de cadastro do banco receber o serviço como parâmetro (D1); verificar com ferramentas e valores falsos.
 
 ## 2. Registro
 

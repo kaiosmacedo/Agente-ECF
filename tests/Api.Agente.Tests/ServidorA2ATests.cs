@@ -76,16 +76,6 @@ public sealed class ServidorA2ATests
         Assert.Equal("https://agente.exemplo.teste/a2a", EnderecoDoCartao(cartao));
     }
 
-    [Fact(DisplayName = "REQ-A2A-001 Em produção, o cartão anuncia o endereço público")]
-    public async Task EnderecoEmProducao()
-    {
-        using var fabrica = new FabricaApi().Com(builder => builder.UseEnvironment("Production"));
-
-        using var cartao = await LerCartao(fabrica);
-
-        Assert.Equal("https://agente-ecf-agente.vercel.app/a2a", EnderecoDoCartao(cartao));
-    }
-
     [Fact(DisplayName = "REQ-A2A-003 Cliente A2A real descobre o agente e recebe o resultado, sem credencial")]
     public async Task FluxoPontaAPontaComClienteDoSdk()
     {

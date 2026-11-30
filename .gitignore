@@ -189,15 +189,12 @@ publish/
 
 # Publish Web Output
 *.[Pp]ublish.xml
-*.azurePubxml
 # Note: Comment the next line if you want to checkin your web deploy settings,
 # but database connection strings (with potential passwords) will be unencrypted
 *.pubxml
 *.publishproj
 
-# Microsoft Azure Web App publish settings. Comment the next line if you want to
-# checkin your Azure Web App publish settings, but sensitive information contained
-# in these scripts will be unencrypted
+# Web App publish scripts: sensitive information in them would be unencrypted
 PublishScripts/
 
 # NuGet Packages
@@ -214,14 +211,14 @@ PublishScripts/
 *.nuget.props
 *.nuget.targets
 
-# Microsoft Azure Build Output
+# Cloud service build output
 csx/
 *.build.csdef
 
-# Microsoft Azure Emulator
+# Cloud emulator output
 ecf/
 rcf/
-# As ECF sintéticas dos testes não são saída do emulador do Azure (mudança 07).
+# As ECF sintéticas dos testes não são saída do emulador (mudança 07).
 !tests/Api.Agente.Tests/Dados/ecf/
 
 # Windows Store app package directories and files
@@ -356,7 +353,7 @@ __pycache__/
 # OpenCover UI analysis results
 OpenCover/
 
-# Azure Stream Analytics local run output
+# Stream Analytics local run output
 ASALocalRun/
 
 # MSBuild Binary and Structured Log

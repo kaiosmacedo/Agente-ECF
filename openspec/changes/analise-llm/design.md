@@ -116,7 +116,7 @@ O preço do `gpt-4.1-mini` entra na tabela de preços da configuração, com vig
 
 ### D9. Produção sem a chave (E06; SQ-03)
 
-O deploy sai com `Llm__Habilitada=false` em `agente-ecf-agente`. Kaio Macedo cadastra a variável sensível `OpenAI__ApiKey` nesse projeto. Depois, o assistente muda `Llm__Habilitada` para `true`, faz o deploy e verifica em produção com ECF sintética. O assistente nunca vê nem copia a chave.
+O deploy sai com `Llm__Habilitada=false` no projeto da Api.Agente. Kaio Macedo cadastra a variável sensível `OpenAI__ApiKey` nesse projeto. Depois, o assistente muda `Llm__Habilitada` para `true`, faz o deploy e verifica em produção com ECF sintética. O assistente nunca vê nem copia a chave.
 
 ### D10. Avaliação da análise (E06; GD-08, DoD-12; DP-24)
 
@@ -164,7 +164,7 @@ Kaio Macedo lê 5 análises da rodada, porque a clareza da explicação não tem
 
 1. Migrações `0004_consumo_ia.sql` e a das colunas de auditoria em `execucoes`, só com acréscimos, como as anteriores.
 2. Deploy com `Llm__Habilitada=false`: a etapa 7 aparece como não executada, com a limitação, e nada mais muda.
-3. Kaio Macedo cadastra `OpenAI__ApiKey` em `agente-ecf-agente`; o assistente liga `Llm__Habilitada`, faz o deploy e verifica com ECF sintética.
+3. Kaio Macedo cadastra `OpenAI__ApiKey` no projeto da Api.Agente; o assistente liga `Llm__Habilitada`, faz o deploy e verifica com ECF sintética.
 4. **Rollback:** `Llm__Habilitada=false` desliga a etapa sem deploy de código; promover o deploy anterior também funciona, porque as migrações só acrescentam.
 
 ## Open Questions

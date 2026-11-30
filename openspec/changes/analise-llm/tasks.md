@@ -52,7 +52,7 @@ Skill: testes-agentes-ia
 - [ ] 6.2 Criar `.github/scripts/avaliar-analise.sh`, que lê a chave do projeto de referência só na hora e mostra só o resumo (D10; E06); verificar com valores falsos que nenhum valor de chave aparece na saída nem na linha de comando.
 - [ ] 6.3 Rodar a avaliação com o modelo real e registrar métricas e custo em `docs/avaliacao/analise-llm.md`; Kaio Macedo lê 5 análises (D10; DoD-12). Se alguma meta falhar, ajustar o prompt numa versão nova e rodar de novo.
 - [ ] 6.4 Depois do merge, conferir em produção, com `Llm__Habilitada=false`, que a etapa 7 aparece como não executada, com a limitação (D9).
-- [ ] 6.5 Kaio Macedo cadastra `OpenAI__ApiKey` em `agente-ecf-agente` (SQ-03); o assistente liga `Llm__Habilitada`, faz o deploy e verifica com ECF sintética: análise aceita, consumo registrado e tempo medido (D9).
+- [ ] 6.5 Kaio Macedo cadastra `OpenAI__ApiKey` no projeto da Api.Agente (SQ-03); o assistente liga `Llm__Habilitada`, faz o deploy e verifica com ECF sintética: análise aceita, consumo registrado e tempo medido (D9).
 
 ## 7. Entrega e fechamento
 

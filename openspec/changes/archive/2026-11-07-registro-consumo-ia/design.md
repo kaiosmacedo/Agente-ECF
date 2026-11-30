@@ -21,9 +21,9 @@ A Api.RAG vai fazer as primeiras chamadas pagas do projeto, os embeddings da mud
 
 ### D1. Banco próprio da Api.RAG (E04; RA-05, P15)
 
-Banco separado no Neon, `agente-ecf-conhecimento`, ligado ao projeto `agente-ecf-rag`. Mesma receita da Api.Agente: Dapper, Npgsql, migrações em SQL embutidas, `--migrar` no CD, conexão obrigatória e validada, GSS desligado e o banco em `/health/ready`. O código é copiado, sem biblioteca compartilhada (ADR 0001). A migração continua fora da inicialização normal.
+Banco separado no Neon, ligado ao projeto da Api.RAG. Mesma receita da Api.Agente: Dapper, Npgsql, migrações em SQL embutidas, `--migrar` no CD, conexão obrigatória e validada, GSS desligado e o banco em `/health/ready`. O código é copiado, sem biblioteca compartilhada (ADR 0001). A migração continua fora da inicialização normal.
 
-`cadastrar-banco-neon.sh` passa a receber o serviço como parâmetro, e Kaio Macedo roda o comando antes do merge, porque a conexão passa a ser obrigatória. Segredos: `ConnectionStrings__Conhecimento` no Vercel e `CONEXAO_MIGRACAO_CONHECIMENTO` no GitHub.
+O script de cadastro do banco passa a receber o serviço como parâmetro, e Kaio Macedo roda o comando antes do merge, porque a conexão passa a ser obrigatória. Segredos: `ConnectionStrings__Conhecimento` no Vercel e `CONEXAO_MIGRACAO_CONHECIMENTO` no GitHub.
 
 ### D2. Tabela `consumo_ia` (REQ-CONSUMO-001 a 003; GD-10)
 

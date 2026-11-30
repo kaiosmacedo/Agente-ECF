@@ -16,7 +16,7 @@ internal sealed class OpcoesDoConhecimento : IValidatableObject
 {
     public const string Secao = "Conhecimento";
 
-    /// <summary>Endereço da ferramenta MCP do serviço de conhecimento. Em produção, vem de <c>appsettings.Production.json</c>.</summary>
+    /// <summary>Endereço da ferramenta MCP do serviço de conhecimento. Vem da configuração do ambiente.</summary>
     [Required]
     public string UrlDoServidorMcp { get; init; } = "http://localhost:8081/mcp";
 
