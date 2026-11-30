@@ -6,6 +6,18 @@ Agente de IA que confere arquivos da **Escrituração Contábil Fiscal (ECF)** d
 
 > Projeto de portfólio de Kaio Macedo, da área contábil e fiscal. Todos os dados do repositório são sintéticos: as ECF de teste usam o CNPJ e o CPF de exemplo dos manuais.
 
+## Demonstração ao vivo
+
+<p align="center">
+  <a href="https://agente-ecf-agente.vercel.app/swagger">
+    <img src="assets/agente-ecf.png" alt="A ECF entra no agente pelo REST ou pelo A2A; o agente busca os manuais oficiais por MCP (RAG com PgVector) e responde HTTP 201 com o veredito recusado, o achado EST-CAMPO-006 na linha 1 e a página do manual, 63" width="100%" />
+  </a>
+</p>
+
+A API está no ar, e a análise abre sem chave. Abra o [Swagger](https://agente-ecf-agente.vercel.app/swagger), escolha `POST /analises` → `Try it out` e envie a ECF sintética [`01-valor-fora-da-lista.txt`](tests/Api.Agente.Tests/Dados/ecf/gabarito/01-valor-fora-da-lista.txt). Em cerca de cinco segundos vem a resposta da imagem: HTTP 201, veredito `recusado`, o achado `EST-CAMPO-006` na linha 1 e a página do manual que o fundamenta. Os outros exemplos e os resultados esperados estão em [docs/demonstracao-ecf.md](docs/demonstracao-ecf.md).
+
+> A demonstração é pública e guarda as análises que recebe: envie só arquivos sintéticos. O `POST /perguntas` e o A2A pedem chave e ficam fora dela.
+
 ## O que ele faz
 
 - **Recepção e leiaute:** recebe a ECF pelo REST (`POST /analises`) ou pelo A2A, reconhece o arquivo, identifica a versão do leiaute e recusa o que não é ECF.
@@ -22,7 +34,7 @@ Agente de IA que confere arquivos da **Escrituração Contábil Fiscal (ECF)** d
 | **Api.Agente** | Conduz a análise em nove etapas, expõe o REST (`/analises`, `/perguntas` e o Swagger em `/swagger`) e o A2A (`/.well-known/agent-card.json` e `/a2a`) e registra as execuções no PostgreSQL. |
 | **Api.RAG** | Base de conhecimento dos manuais oficiais: ingestão de PDF, trechos e embeddings em PostgreSQL com PgVector, e busca por MCP em `/mcp`. |
 
-Os dois serviços são .NET 10 (ASP.NET Core) em contêiner, com publicação no Vercel por CI/CD (ADR 0002). Têm logs em JSON, correlação por `X-Correlation-Id`, traces e métricas com OpenTelemetry e verificação de saúde. Eles conversam só por MCP, e cada um é dono dos seus dados.
+Os dois serviços são .NET 10 (ASP.NET Core) em contêiner, no ar no Vercel. A produção é publicada por um pipeline privado, a cada merge e com aprovação do responsável; aqui, o GitHub Actions roda só o CI, e o CD (`cd.yml`) fica desligado. O ADR 0002 registra a decisão original, de publicar pelo GitHub. Têm logs em JSON, correlação por `X-Correlation-Id`, traces e métricas com OpenTelemetry e verificação de saúde. Eles conversam só por MCP, e cada um é dono dos seus dados.
 
 O `POST /perguntas`, o A2A e as rotas da Api.RAG exigem chave Bearer de serviço. Esta versão não tem autenticação de usuário (regra SQ-12 da constitution), por isso os serviços recebem só dados sintéticos ou anonimizados.
 
@@ -47,7 +59,7 @@ O `POST /perguntas`, o A2A e as rotas da Api.RAG exigem chave Bearer de serviço
 | `docs/classificacao-das-regras.md`, `docs/pesquisa/` | Critérios de gravidade e a pesquisa que os fundamenta. |
 | `docs/avaliacao/` | Perguntas e resultados da avaliação da recuperação e das respostas. |
 | `docs/contratos/` | Contratos: A2A, resultado da análise, ferramenta MCP e cartão do agente. |
-| `docs/ci-cd.md` | Pipeline de CI/CD, configuração do Vercel e rollback. |
+| `docs/ci-cd.md` | CI, configuração do Vercel e rollback. O CD pelo GitHub descrito ali está desligado. |
 | `.github/` | CI (`workflows/ci.yml`), CD (`workflows/cd.yml`, desligado por padrão no repositório público), teste de contêineres, modelo de PR e Dependabot. |
 | `compose.yaml` | Api.Agente com o banco local das execuções, na rede `orquestrador_network`. |
 | `.claude/` | Comandos e skills do OpenSpec e as skills `github-versionamento` e `vercel-dotnet-pgvector-atlas`. |
