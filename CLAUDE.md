@@ -1,5 +1,6 @@
 # Agente-ECF — instruções para agentes
 
+- Este repositório é um portfólio: explica a estrutura e roda o CI. Ele não publica nada e não tem ligação com nenhum serviço no ar nem com outro repositório, em nenhum sentido. Não acrescente workflow de entrega, configuração de hospedagem, script de publicação, endereço, nome de projeto, time ou banco de produção.
 - Leia `openspec/constitution.md` antes de especificar, planejar, implementar ou revisar. Ela prevalece sobre qualquer outro artefato do projeto.
 - O trabalho segue o fluxo SDD com OpenSpec (`/opsx:new`, `/opsx:continue`, `/opsx:apply`, `/opsx:verify`, `/opsx:archive`). Não implemente funcionalidade sem mudança aprovada (P20).
 - Não invente leiautes, registros, regras fiscais, schemas ou critérios de conformidade (P01). Sem fonte oficial, registre o esclarecimento ou a decisão pendente.
