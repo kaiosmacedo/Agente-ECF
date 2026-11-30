@@ -45,7 +45,7 @@ O `POST /perguntas`, o A2A e as rotas da Api.RAG exigem chave Bearer de serviço
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `src/Api.Agente/`, `src/Api.RAG/` | Serviços ASP.NET Core (.NET 10), um projeto por serviço, com as pastas `Endpoints`, `Aplicacao`, `Dominio` e `Infraestrutura` (ADR 0001). Cada um tem `Dockerfile` e `vercel.json`. |
+| `src/Api.Agente/`, `src/Api.RAG/` | Serviços ASP.NET Core (.NET 10), um projeto por serviço, com as pastas `Endpoints`, `Aplicacao`, `Dominio` e `Infraestrutura` (ADR 0001). Cada um tem `Dockerfile`. |
 | `tests/Api.Agente.Tests/`, `tests/Api.RAG.Tests/` | Testes xUnit: HTTP em memória, PostgreSQL em contêiner, logs, configuração e regras de arquitetura. |
 | `openspec/constitution.md` | Princípios, restrições e critérios obrigatórios: a fonte normativa do projeto. |
 | `openspec/specs/`, `openspec/changes/` | Especificações vigentes, por capacidade, e as mudanças (as concluídas ficam em `changes/archive/`). |
@@ -55,10 +55,10 @@ O `POST /perguntas`, o A2A e as rotas da Api.RAG exigem chave Bearer de serviço
 | `docs/classificacao-das-regras.md`, `docs/pesquisa/` | Critérios de gravidade e a pesquisa que os fundamenta. |
 | `docs/avaliacao/` | Perguntas e resultados da avaliação da recuperação e das respostas. |
 | `docs/contratos/` | Contratos: A2A, resultado da análise, ferramenta MCP e cartão do agente. |
-| `docs/ci-cd.md` | CI, configuração do Vercel e rollback. O CD pelo GitHub descrito ali está desligado. |
-| `.github/` | CI (`workflows/ci.yml`), CD (`workflows/cd.yml`, desligado por padrão no repositório público), teste de contêineres, modelo de PR e Dependabot. |
+| `docs/ci-cd.md` | CI, configuração dos serviços e comandos de verificação. |
+| `.github/` | CI (`workflows/ci.yml`), teste de contêineres, modelo de PR e Dependabot. |
 | `compose.yaml` | Api.Agente com o banco local das execuções, na rede `orquestrador_network`. |
-| `.claude/` | Comandos e skills do OpenSpec e as skills `github-versionamento` e `vercel-dotnet-pgvector-atlas`. |
+| `.claude/` | Comandos e skills do OpenSpec e a skill `github-versionamento`. |
 
 ## Build e testes
 

@@ -23,14 +23,14 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// O CD aplica as migrações antes do deploy; o serviço nunca as aplica ao iniciar.
+// As migrações rodam à parte, com --migrar, antes de subir a versão nova; o serviço nunca as aplica ao iniciar.
 if (args.Contains("--migrar"))
 {
     await app.Services.GetRequiredService<Migrador>().AplicarAsync(CancellationToken.None);
     return;
 }
 
-// Operações eventuais, fora do Vercel: ver docs/ci-cd.md.
+// Operações eventuais, fora do servidor: ver docs/ci-cd.md.
 if (args.Contains("--ingerir") || args.Contains("--avaliar"))
 {
     Environment.ExitCode = await ComandosDeLinha.ExecutarAsync(args, app.Services, Console.Out);

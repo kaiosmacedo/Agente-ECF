@@ -9,7 +9,7 @@ Como o orquestrador aciona o Agente-ECF. Requisitos em `openspec/changes/servido
 | Item | Valor |
 | --- | --- |
 | Cartão | `GET /.well-known/agent-card.json`, com a chave: em 0.3.0 sem o cabeçalho `A2A-Version` ([`agent-card-v0.3.json`](agent-card-v0.3.json)) e em 1.0 com `A2A-Version: 1.0` ([`agent-card.json`](agent-card.json)) |
-| Endpoint A2A | `url` do cartão 0.3.0 ou `supportedInterfaces[0].url` do 1.0; em produção, `https://agente-ecf-agente.vercel.app/a2a` |
+| Endpoint A2A | `url` do cartão 0.3.0 ou `supportedInterfaces[0].url` do 1.0, configurado em `A2A:UrlPublica` |
 | Protocolo | A2A `0.3.0` (`message/send`, `tasks/get`, `tasks/cancel`), o do orquestrador, e A2A `1.0` (`SendMessage`, com `A2A-Version: 1.0`), no mesmo endpoint, JSON-RPC 2.0 |
 | Autenticação | `Authorization: Bearer <chave>` no cartão e no RPC, com a chave compartilhada; sem ela, HTTP 401 |
 | SDK do servidor | `A2A.AspNetCore` e `A2A.V0_3Compat` 1.0.0-preview4 |
@@ -322,7 +322,7 @@ O corpo inclui o envelope e o escape do JSON, então o texto útil é um pouco m
 
 ## Configuração
 
-`ConnectionStrings__Execucoes` é segredo: fica no Vercel, nunca no repositório (ver `docs/ci-cd.md`). O serviço não inicia sem ela. Os demais valores não são segredo.
+`ConnectionStrings__Execucoes` é segredo: fica nas variáveis de ambiente, nunca no repositório (ver `docs/ci-cd.md`). O serviço não inicia sem ela. Os demais valores não são segredo.
 
 | Opção (variável de ambiente) | Padrão | Uso |
 | --- | --- | --- |

@@ -15,7 +15,7 @@ Skill: testes-agentes-ia
 Skill: github-versionamento
 
 - [x] 2.1 Atualizar `docs/ci-cd.md` (variável `CHAVE_DO_RAG`), `docs/contratos/mcp-buscar-no-manual.md` (cabeçalho Bearer) e `docs/roteiro.md` (prefixo `REQ-CHAVE` e estado) (REQ-CHAVE-001).
-- [x] 2.2 Kaio Macedo cadastra `CHAVE_DO_RAG` nos dois projetos do Vercel antes do merge (REQ-CHAVE-001, REQ-CHAVE-002). Cadastrada por ele em 2026-11-29, como Secret no ambiente Production de `agente-ecf-rag` e `agente-ecf-agente`, antes do merge.
+- [x] 2.2 Kaio Macedo cadastra `CHAVE_DO_RAG` nos dois projetos do Vercel antes do merge (REQ-CHAVE-001, REQ-CHAVE-002). Cadastrada por ele em 2026-11-29, como Secret no ambiente Production dos dois projetos, antes do merge.
 - [x] 2.3 Publicar o PR, mesclar só com os checks obrigatórios verdes e conferir em produção, só lendo, a saúde e os 401 sem chave (REQ-CHAVE-001 a 004). PR #71, mesclado pela delegação (6.6) em 2026-11-29 (`2d8539c`), com os checks `OpenSpec` e `.NET` verdes; a primeira execução falhou no teste REQ-CONFIG-002, que passou a aceitar o motivo da falha também pelo log. Publicado em produção no mesmo dia. Conferido sem chave em 2026-11-29: `GET /consumo`, `GET /documentos`, `POST /documentos/{id}/desativar` e `POST /perguntas` com 401, `POST /mcp` com 401 e `WWW-Authenticate: Bearer`, e `/health/live` com 200 nos dois serviços. Ponta a ponta, sem chave: `POST /analises` com a ECF sintética `01-valor-fora-da-lista.txt` teve a etapa 5 concluída, o que mostra a chave no MCP. Até a publicação, regras temporárias no Firewall do Vercel bloquearam as três rotas; depois foram desligadas.
 - [x] 2.4 Atualizar a documentação do projeto com o estado entregue (DoD-18). Roteiro e documentação do projeto atualizados em 2026-11-29.
 

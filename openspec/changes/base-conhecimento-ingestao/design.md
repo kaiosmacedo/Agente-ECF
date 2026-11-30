@@ -50,7 +50,7 @@ O limite do Vercel recusa o PDF no endpoint, e a função não dura o suficiente
 
 - `POST /documentos` existe e segue os requisitos, para documentos menores, mas fica **desativado por configuração** em produção (`Ingestao:EndpointHabilitado`). SQ-12 exige limite de uso ou desativação em endpoint público que aciona provedor pago.
 - `docs/fontes/manifesto-rag.json` lista arquivo, hash e metadados de cada manual. O comando recusa arquivo com hash diferente.
-- `.github/scripts/popular-rag.sh`, rodado por Kaio Macedo, baixa os PDFs do Release, confere os hashes, lê a chave e a conexão, roda o comando em contêiner e mostra só o resumo: documentos, chunks, tokens e custo. **Alternativa:** enviar o arquivo em partes pelo endpoint, descartada por acrescentar código e ainda esbarrar no limite de duração. **Alternativa:** receber um endereço e baixar no servidor, descartada pelo risco de SSRF e pelo mesmo limite.
+- Um script de carga, rodado por Kaio Macedo, baixa os PDFs do Release, confere os hashes, lê a chave e a conexão, roda o comando em contêiner e mostra só o resumo: documentos, chunks, tokens e custo. **Alternativa:** enviar o arquivo em partes pelo endpoint, descartada por acrescentar código e ainda esbarrar no limite de duração. **Alternativa:** receber um endereço e baixar no servidor, descartada pelo risco de SSRF e pelo mesmo limite.
 
 ### D6. Avaliação antes da carga completa (E03; DP-24; GD-08; P11)
 
@@ -64,7 +64,7 @@ Sem a chave em produção, a Api.RAG não consegue gerar embeddings por lá. A m
 
 ### D8. Originais (E04)
 
-Os PDFs ficam em um Release privado do repositório, com os hashes de `docs/fontes-oficiais.md`, porque o portal troca o arquivo sem mudar o endereço. `publicar-fontes.sh` baixa dos endereços oficiais, confere os hashes e cria o Release. Enquanto ele não existir, `popular-rag.sh` baixa dos mesmos endereços, com a mesma conferência. As Tabelas Dinâmicas entram no Release quando a mudança 08 as usar.
+Os PDFs ficam em um Release privado do repositório, com os hashes de `docs/fontes-oficiais.md`, porque o portal troca o arquivo sem mudar o endereço. `publicar-fontes.sh` baixa dos endereços oficiais, confere os hashes e cria o Release. Enquanto ele não existir, o script de carga baixa dos mesmos endereços, com a mesma conferência. As Tabelas Dinâmicas entram no Release quando a mudança 08 as usar.
 
 ### D9. Administração (REQ-BASE-001 a 003)
 

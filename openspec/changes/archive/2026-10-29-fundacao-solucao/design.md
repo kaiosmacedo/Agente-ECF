@@ -92,20 +92,20 @@ tests/Api.Agente.Tests/   tests/Api.RAG.Tests/
 ### D9. Entrega contínua (REQ-ENTREGA-004 e 005; ADR 0002)
 
 - Novo workflow `cd.yml`, disparado por `workflow_run` quando o `CI` termina com sucesso em push na `main`. Assim, o deploy nunca roda sem as verificações aprovadas.
-- Um job por serviço: instala a Vercel CLI em versão fixa e executa `vercel deploy --prod` com `VERCEL_TOKEN`, `VERCEL_ORG_ID` e o ID do projeto do serviço, usando o GitHub Environment `producao`.
+- Um job por serviço: instala a Vercel CLI em versão fixa e executa `vercel deploy --prod` com o token, o identificador da organização e o do projeto do serviço, guardados num ambiente protegido do GitHub.
 - Depois do deploy, o job consulta `GET /health/live` na URL de produção, com novas tentativas até 60 s; sem HTTP 200, o job falha (REQ-ENTREGA-005).
 - O deploy automático da integração Git do Vercel fica desligado em cada projeto (`vercel.json`), para que PRs e branches não publiquem nada.
 - **Alternativa:** integração Git nativa do Vercel. Descartada porque publicaria sem esperar o CI e geraria previews, que o responsável não quer (E04).
 
 ### D10. Configuração no Vercel (conduzida com o responsável, E05)
 
-- Dois projetos: `agente-ecf-agente` (Root Directory `src/Api.Agente`) e `agente-ecf-rag` (Root Directory `src/Api.RAG`), com o preset de contêiner.
+- Dois projetos, um com Root Directory `src/Api.Agente` e outro com `src/Api.RAG`, com o preset de contêiner.
 - Variáveis de ambiente de produção: `PORT=8080` e `ASPNETCORE_ENVIRONMENT=Production`.
-- Segredos no GitHub (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_AGENTE`, `VERCEL_PROJECT_ID_RAG`) e URLs como variáveis do repositório. O responsável cadastra o token: o assistente não manipula credenciais.
+- Segredos no GitHub (o token e os identificadores da organização e dos projetos) e URLs como variáveis do repositório. O responsável cadastra o token: o assistente não manipula credenciais.
 
 ## Risks / Trade-offs
 
-- [Runtime de contêiner do Vercel em beta] → verificação de saúde após cada deploy; ADR 0002 lista a alternativa (Azure Container Apps) e prevê revisão se houver instabilidade.
+- [Runtime de contêiner do Vercel em beta] → verificação de saúde após cada deploy; ADR 0002 lista a alternativa (contêineres persistentes em outra nuvem) e prevê revisão se houver instabilidade.
 - [Limites de duração, streaming e WebSocket não documentados para contêineres] → o servidor MCP (Streamable HTTP) e o A2A dependem de streaming; antes das mudanças `recuperacao-mcp` e `servidor-a2a`, uma prova de conceito confirma o suporte ou leva a um host persistente, registrado em novo ADR.
 - [Instâncias desligadas após 5 min ociosas em produção] → a primeira chamada sofre partida a frio; o tempo será medido na verificação pós-deploy e considerado nos timeouts do orquestrador.
 - [Logs do Vercel ligados às requisições em andamento] → o identificador de correlação em cada registro permite separar requisições simultâneas.

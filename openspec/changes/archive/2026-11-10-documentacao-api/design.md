@@ -2,7 +2,7 @@
 
 ## Context
 
-A Api.Agente gera o documento OpenAPI com `Microsoft.AspNetCore.OpenApi` (`AddOpenApi` e `MapOpenApi` em `Program.cs`), publicado em `/openapi/v1.json` em todos os ambientes. Em 2026-11-10, a produção o servia com quatro rotas (`POST /analises`, `GET /analises/{id}`, `POST /a2a` e `GET /.well-known/agent-card.json`), mas sem página de leitura, e com `servers` igual a `http://agente-ecf-agente.vercel.app/`. O Vercel termina o https e repassa a requisição ao contêiner em http, então o gerador do documento vê `http`.
+A Api.Agente gera o documento OpenAPI com `Microsoft.AspNetCore.OpenApi` (`AddOpenApi` e `MapOpenApi` em `Program.cs`), publicado em `/openapi/v1.json` em todos os ambientes. Em 2026-11-10, a produção o servia com quatro rotas (`POST /analises`, `GET /analises/{id}`, `POST /a2a` e `GET /.well-known/agent-card.json`), mas sem página de leitura, e com `servers` igual ao endereço de produção em `http://`. O Vercel termina o https e repassa a requisição ao contêiner em http, então o gerador do documento vê `http`.
 
 ## Goals / Non-Goals
 

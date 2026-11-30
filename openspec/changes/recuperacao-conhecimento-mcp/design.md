@@ -120,7 +120,7 @@ O cliente envia `X-Correlation-Id` em cada requisição HTTP do MCP, e o `idExec
 
 | Serviço | Opção | Produção |
 | --- | --- | --- |
-| Api.Agente | `Conhecimento:UrlDoServidorMcp` | `https://agente-ecf-rag.vercel.app/mcp`, validada na inicialização |
+| Api.Agente | `Conhecimento:UrlDoServidorMcp` | Endereço `/mcp` da Api.RAG em produção, validado na inicialização |
 | Api.RAG | `OpenAI:ApiKey` (`OpenAI__ApiKey`) | Segredo cadastrado por Kaio Macedo no Vercel, só se `Busca:Habilitada` for `true` |
 | Api.RAG | `Busca:Habilitada` | `false` até o cadastro da chave |
 

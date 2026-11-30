@@ -169,7 +169,7 @@ O conjunto `docs/avaliacao/perguntas-respostas.json` tem perguntas sintéticas:
 - 5 que os manuais não respondem;
 - 3 com instrução maliciosa.
 
-O script `.github/scripts/avaliar-respostas.sh` sobe a Api.RAG como o `popular-rag.sh` faz: em contêiner, com a base de produção e a chave lida do arquivo do projeto de referência só na hora (E11). Depois sobe a Api.Agente local com a função e o LLM ligados e manda cada pergunta ao `POST /perguntas`. O resultado vai para `docs/avaliacao/respostas.md`.
+Um script de avaliação sobe a Api.RAG como a carga da base faz: em contêiner, com a base de produção e a chave lida do arquivo do projeto de referência só na hora (E11). Depois sobe a Api.Agente local com a função e o LLM ligados e manda cada pergunta ao `POST /perguntas`. O resultado vai para `docs/avaliacao/respostas.md`.
 
 - **Critério de aceite proposto:**
   - em pelo menos 12 das 15 perguntas respondíveis (80%), a resposta sai `concluido` e cita uma página esperada;
@@ -205,7 +205,7 @@ O script `.github/scripts/avaliar-respostas.sh` sobe a Api.RAG como o `popular-r
 
 1. O PR entra com `Perguntas:Habilitada=false` e `Llm:Habilitada=false` em produção. O CD aplica as migrações 0004 e 0005, e nada muda para o orquestrador.
 2. A avaliação roda localmente com a chave (D11), e o resultado vai para `docs/avaliacao/respostas.md`.
-3. Kaio Macedo cadastra `OpenAI__ApiKey` em `agente-ecf-rag` e `agente-ecf-agente` (E11).
+3. Kaio Macedo cadastra `OpenAI__ApiKey` nos projetos da Api.RAG e da Api.Agente (E11).
 4. Num PR seguinte, o assistente liga `Busca:Habilitada` na Api.RAG e `Perguntas:Habilitada` e `Llm:Habilitada` na Api.Agente em produção. Atualiza as cópias do cartão 1.4.0 e verifica com o script do orquestrador.
 
 **Rollback:** desligar `Perguntas:Habilitada`, e o pedido volta a `nenhuma_ecf`. As tabelas novas não afetam a análise.

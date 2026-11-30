@@ -4,7 +4,7 @@
   "version": "1.3.0",
   "supportedInterfaces": [
     {
-      "url": "https://agente-ecf-agente.vercel.app/a2a",
+      "url": "http://localhost:8080/a2a",
       "protocolBinding": "JSONRPC",
       "protocolVersion": "1.0"
     }

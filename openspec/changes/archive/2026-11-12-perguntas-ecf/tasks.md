@@ -34,10 +34,10 @@
 
 ## 6. Avaliação e entrega
 
-- [x] 6.1 Criar o conjunto `docs/avaliacao/perguntas-respostas.json` e o script `.github/scripts/avaliar-respostas.sh` (REQ-PERGUNTA-010; D11).
+- [x] 6.1 Criar o conjunto `docs/avaliacao/perguntas-respostas.json` e o script de avaliação (REQ-PERGUNTA-010; D11).
 - [x] 6.2 Rodar a avaliação local com a chave do RAG e registrar o resultado em `docs/avaliacao/respostas.md` (E11; D11).
 - [x] 6.3 Atualizar `docs/contratos/orquestrador-a2a.md`, `docs/ci-cd.md`, `docs/roteiro.md`.
-- [x] 6.4 **(feito por Kaio Macedo em 2026-11-12)** Cadastrar `OpenAI__ApiKey` em `agente-ecf-rag` e `agente-ecf-agente` (E11).
+- [x] 6.4 **(feito por Kaio Macedo em 2026-11-12)** Cadastrar `OpenAI__ApiKey` nos projetos da Api.RAG e da Api.Agente (E11).
 - [x] 6.5 Ligar a busca, o LLM e as perguntas em produção, atualizar as cópias do cartão e verificar pelo orquestrador (Migration Plan, passo 4). **Feito em 2026-11-12:** as variáveis de configuração estão no Vercel, e 10 de 10 perguntas do roteiro saíram como esperado. O A2A 0.3.0 com o pseudodocumento saiu `concluido`, e o cartão está na versão 1.4.0. A conversa do orquestrador chamou o agente, com "Concluído". Uma tentativa logo depois do deploy saiu sem especialista (`docs/contratos/orquestrador-a2a.md`). As cópias do cartão em `docs/contratos/` seguem com a configuração padrão (1.3.0), a usada nos testes de contrato.
 - [x] 6.7 Corrigir as citações recusadas em produção (perguntas do Registro 0000). O prompt passou a `pergunta-v2`, o id da fonte vem com o prefixo `trecho:`, o escape é mínimo e a citação sem prefixo é aceita. A avaliação foi refeita, com a R01 (D5).
 - [x] 6.6 Executar `/opsx:verify` e arquivar a mudança. Verificada em 2026-11-12: os 13 requisitos (REQ-PERGUNTA-001 a 010, REQ-RECEPCAO-006, REQ-A2A-007 e REQ-DOCAPI-004) têm implementação e testes nomeados por cenário, `openspec validate --strict` passa e a produção respondeu como esperado pelo Swagger e pelo orquestrador. Arquivada no mesmo dia, depois da apresentação ao time.

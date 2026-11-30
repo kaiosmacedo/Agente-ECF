@@ -1,6 +1,6 @@
 # Demonstração da validação da ECF
 
-Abrir https://agente-ecf-agente.vercel.app/swagger e expandir `POST /analises`. Clicar em `Try it out`, escolher a ECF no campo **arquivo** e clicar em `Execute`. Depois de uma atualização da API, recarregar a página para buscar o OpenAPI novo.
+Com a Api.Agente rodando localmente (README, seção "Build e testes"), abrir http://localhost:8080/swagger e expandir `POST /analises`. Clicar em `Try it out`, escolher a ECF no campo **arquivo** e clicar em `Execute`. Depois de uma atualização da API, recarregar a página para buscar o OpenAPI novo.
 
 Só usar arquivos sintéticos ou anonimizados, conforme SQ-12.
 

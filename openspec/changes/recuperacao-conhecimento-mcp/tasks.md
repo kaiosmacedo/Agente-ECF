@@ -34,7 +34,7 @@
 
 ## 6. Produção
 
-- [x] 6.1 Kaio Macedo cadastra no Vercel a chave da OpenAI da Api.RAG (E04; SQ-03). Feito em 2026-11-12: ele cadastrou `OpenAI__ApiKey` como variável sensível em `agente-ecf-rag` e `agente-ecf-agente`, com a chave que o projeto já usa (decisão de 2026-11-10); o assistente criou `Busca__Habilitada=true` em `agente-ecf-rag` e rodou o CD de novo.
+- [x] 6.1 Kaio Macedo cadastra no Vercel a chave da OpenAI da Api.RAG (E04; SQ-03). Feito em 2026-11-12: ele cadastrou `OpenAI__ApiKey` como variável sensível nos projetos da Api.RAG e da Api.Agente, com a chave que o projeto já usa (decisão de 2026-11-10); o assistente criou `Busca__Habilitada=true` no projeto da Api.RAG e rodou o CD de novo.
 - [x] 6.2 Depois do merge, verificar em produção, só com dados sintéticos: `tools/list` e `tools/call` em `/mcp`, a busca desativada sem a chave e, com a chave, uma consulta com trechos do leiaute 12 (D1; ADR 0005). Em 2026-11-07, `tools/list` e `busca_desativada` em `text/event-stream`. Em 2026-11-12, com a chave: três `tools/list` seguidos com `buscar_no_manual` e três `tools/call` com `manual-ecf` e `leiaute-12`, cada um com 5 trechos, só do leiaute 12, sem sessão. O Vercel não mostra qual instância atendeu; a independência de instância vem do modo sem estado e do teste com duas instâncias alternadas (`McpTests`, ADR 0005).
 - [x] 6.3 Verificar em produção uma análise que passa pela etapa 5. Feito em 2026-11-12: `POST /analises` com a ECF sintética com erro estrutural da demonstração deu veredito `recusado`, etapa 5 "Consulta ao manual" `concluida` e `trechosDoManual` no achado `EST-CAMPO-006`. A etapa 5 entrou no fluxo na mudança 07.
 

@@ -14,7 +14,6 @@ Registro das decisões arquiteturais do Agente-ECF, conforme a seção 6.5 da [c
 | [0002](0002-hospedagem-vercel-e-ci-cd.md) | Hospedagem no Vercel e pipeline de CI/CD | Aceito | 2026-10-29 |
 | [0004](0004-modelo-de-embeddings.md) | Modelo de embeddings | Aceito | 2026-11-05 |
 | [0005](0005-mcp-sem-estado-no-vercel.md) | MCP sem estado no Vercel | Aceito | 2026-11-07 |
-| [0006](0006-ci-cd-no-azure-pipelines.md) | CI e CD no Azure Pipelines (substitui as decisões 3 a 5 do 0002) | Aceito | 2026-11-29 |
 
 ## Decisões pendentes que exigem ADR
 

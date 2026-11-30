@@ -17,8 +17,8 @@ Cada mudança segue o fluxo da constitution (6.1): especificação → esclareci
 | Etapa | Situação |
 | --- | --- |
 | Constitution | v2.2.0 vigente desde 2026-11-12 (ratificada na v1.1.0; emendas aprovadas por Kaio Macedo; a v2.2.0 acrescentou as perguntas sobre a ECF, mudança 17). |
-| CI/CD | CI com checks obrigatórios `OpenSpec` e `.NET`; CD publica no Vercel a cada merge na `main`. |
-| Vercel | Em produção: https://agente-ecf-agente.vercel.app e https://agente-ecf-rag.vercel.app (time `agent-ecf`). |
+| CI | Checks obrigatórios `OpenSpec` e `.NET`. Este repositório é um portfólio: nada daqui é publicado. |
+| Hospedagem | Vercel com contêineres (ADR 0002), como registro histórico; este repositório não aponta para nenhum serviço no ar. |
 | Mudança 01 | Concluída: mesclada (PR #2), em produção e arquivada em 2026-10-29; specs vigentes em `openspec/specs/plataforma/`. |
 | Mudança 02 | Congelada em 2026-11-05, por decisão de Kaio Macedo: não há autenticação de usuário. Desde 2026-11-10, o A2A exige só a chave Bearer compartilhada do orquestrador (SQ-12). Código preservado na tag `congelada/autenticacao-autorizacao` (commit `f23331f`, do PR #7, fechado na limpeza das branches de 2026-11-23). |
 | Mudança 13 | Esqueleto em produção desde 2026-11-05 (PR #9): cartão, `SendMessage` A2A v1.0, contrato do orquestrador v1.0 e CORS. Desde 2026-11-10, também o A2A 0.3.0 e a chave Bearer do orquestrador, conferidos em produção com a chave; quem mantém o orquestrador cadastrou o agente no catálogo do orquestrador, e o teste ponta a ponta com ECF sintética pelo orquestrador passou em 2026-11-12. Verificada em 2026-11-12; o arquivamento espera o aceite de Kaio Macedo à PATCH 2.2.1 (DP-16) e ao ajuste de quatro requisitos (tarefa 7.5). |
@@ -83,7 +83,7 @@ Depois da apresentação ao time, em 2026-11-12, Kaio Macedo decidiu congelar o 
 | 13 | `servidor-a2a` | `integracao/servidor-a2a`, `integracao/contrato-orquestrador`, `integracao/cors` | 01 | 09, 16 | `orquestrador-a2a-contrato`, `orquestrador-a2a-implementacao`, `orquestrador-cors-rest-a2a`, `vercel-dotnet-pgvector-atlas`, `testes-agentes-ia` | Em produção, com o orquestrador chamando o agente (pergunta e ECF sintética, 2026-11-12). Verificada; arquivamento à espera do aceite da PATCH 2.2.1 e do ajuste de quatro requisitos (tarefa 7.5) |
 | 14 | `telemetria-servicos` | `plataforma/observabilidade` | 01 | — | `testes-agentes-ia` | Arquivada; em produção desde 2026-11-05 (PR #13) |
 | 15 | `classificacao-e-veredito` | `agente/contrato-resultado` | 03 | 07, 08 | `orquestrador-a2a-contrato`, `testes-agentes-ia` | Arquivada; em produção desde 2026-11-06 (PR #17 e PR #21) |
-| 16 | `documentacao-api` | `plataforma/documentacao-api` | 01, 03 | — | `testes-agentes-ia` | Concluída: em produção e arquivada em 2026-11-10 (PR #41). Página do Swagger em https://agente-ecf-agente.vercel.app/swagger |
+| 16 | `documentacao-api` | `plataforma/documentacao-api` | 01, 03 | — | `testes-agentes-ia` | Concluída: em produção e arquivada em 2026-11-10 (PR #41). Página do Swagger em `/swagger` (`docs/demonstracao-ecf.md`) |
 | 17 | `perguntas-ecf` | `agente/perguntas-ecf` | 05, 06, 13 (e 10, conforme E02) | 02, 03, 12 | `semantic-kernel-tools`, `mcp-client-server`, `rag-pgvector`, `controle-custos-llm`, `orquestrador-a2a-contrato`, `testes-agentes-ia` | Aprovada por Kaio Macedo em 2026-11-12, com a emenda v2.2.0. Em produção desde 2026-11-12 (PR #49): perguntas pelo `POST /perguntas` e pelo A2A, verificadas também pela conversa do orquestrador. Concluída: verificada e arquivada em 2026-11-12. |
 
 `github-versionamento` vale para todas as mudanças. As mudanças 05 a 09 podem avançar em paralelo com 04 quando suas dependências estiverem mescladas.
@@ -201,7 +201,7 @@ As capacidades ficam em `openspec/specs/` (e nos deltas das mudanças) agrupadas
 ## Skills do projeto
 
 
-As skills de apoio usadas no desenvolvimento não fazem parte deste repositório público, exceto `github-versionamento` e `vercel-dotnet-pgvector-atlas`, em `.claude/skills/`. Os nomes ficam no `tasks.md` de cada mudança e nesta tabela como registro de como cada grupo de tarefas foi feito.
+As skills de apoio usadas no desenvolvimento não fazem parte deste repositório público, exceto `github-versionamento`, em `.claude/skills/`. Os nomes ficam no `tasks.md` de cada mudança e nesta tabela como registro de como cada grupo de tarefas foi feito.
 
 | Skill | Uso |
 | --- | --- |

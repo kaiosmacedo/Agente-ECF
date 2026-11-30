@@ -8,7 +8,7 @@ Contrato da busca nos manuais oficiais que a Api.RAG expõe por MCP e que a Api.
 
 | Item | Valor |
 | --- | --- |
-| Endereço | `POST /mcp` da Api.RAG; em produção, `https://agente-ecf-rag.vercel.app/mcp` |
+| Endereço | `POST /mcp` da Api.RAG; localmente, `http://localhost:8081/mcp` |
 | Transporte | Streamable HTTP, sem estado: nenhuma sessão, nenhum `Mcp-Session-Id` |
 | SDK | `ModelContextProtocol.AspNetCore` 2.4.0 (servidor) e `ModelContextProtocol.Core` 2.4.0 (cliente) |
 | Protocolo | O SDK negocia a revisão 2026-07-28 do MCP e aceita as anteriores, desde a 2024-11-05 |
@@ -83,5 +83,5 @@ Campo novo e opcional mantém a versão 1.x. Mudança incompatível vira 2.0, co
 ## Como testar
 
 ```bash
-curl -s -X POST https://agente-ecf-rag.vercel.app/mcp -H "Authorization: Bearer $CHAVE_DO_RAG" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+curl -s -X POST http://localhost:8081/mcp -H "Authorization: Bearer $CHAVE_DO_RAG" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
