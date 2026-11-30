@@ -90,7 +90,7 @@ Depois da apresentação ao time, em 2026-11-12, Kaio Macedo decidiu congelar o 
 
 ## Ordem de execução
 
-**Rotas sem chave, 29/11/2026:** `fechar-rotas-sem-chave`, aberta depois da auditoria do repositório público, que achou a rota de desativar manuais aberta em produção. A Api.RAG passa a exigir a chave de serviço `CHAVE_DO_RAG` (REQ-CHAVE-001 a 003), e o `POST /perguntas`, a chave do A2A (REQ-CHAVE-004). Não muda regra fiscal, contrato de resposta nem a autenticação de usuário adiada.
+**Rotas sem chave, 29/11/2026:** `fechar-rotas-sem-chave`, aberta depois da auditoria do repositório público, que achou a rota de desativar manuais aberta em produção. Em produção desde 29/11/2026, conferida sem chave (401), e arquivada em `openspec/changes/archive/2026-11-29-fechar-rotas-sem-chave/`, com a spec vigente `plataforma/chave-de-servico`. A Api.RAG passa a exigir a chave de serviço `CHAVE_DO_RAG` (REQ-CHAVE-001 a 003), e o `POST /perguntas`, a chave do A2A (REQ-CHAVE-004). Não muda regra fiscal, contrato de resposta nem a autenticação de usuário adiada.
 
 **Correção do Swagger, 12/11/2026:** `corrigir-upload-ecf-swagger` em produção pelo PR #47, com regressão HTTP e envio conferido no próprio formulário: HTTP 201 e `recusado` no exemplo com erro, `parcial` no controle sem erro estrutural. Arquivada em `openspec/changes/archive/2026-11-12-corrigir-upload-ecf-swagger/`, com REQ-DOCAPI-005 na spec vigente. Guia em `docs/demonstracao-ecf.md`. Não altera o processamento em fluxo nem as regras fiscais.
 
