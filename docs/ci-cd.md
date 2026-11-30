@@ -1,15 +1,20 @@
 # CI/CD do Agente-ECF
 
-Pipeline de integração e entrega, conforme a [constitution](../openspec/constitution.md) (SQ-08, SQ-09, SQ-11, seções 6.6 e 6.8) e o [ADR 0002](adr/0002-hospedagem-vercel-e-ci-cd.md).
+Pipeline de integração e entrega, conforme a [constitution](../openspec/constitution.md) (SQ-08, SQ-09, SQ-11, seções 6.6 e 6.8) e os ADRs [0002](adr/0002-hospedagem-vercel-e-ci-cd.md) e [0006](adr/0006-ci-cd-no-azure-pipelines.md).
 
 ## Situação
+
+Desde 2026-11-29, a produção é publicada por um pipeline privado no Azure Pipelines (ADR 0006), a cada merge na `main` e com a aprovação do responsável. Este repositório é a vitrine pública do projeto: aqui, o GitHub Actions roda só o CI, e o CD (`cd.yml`) fica desligado.
 
 | Parte | Estado | Onde |
 | --- | --- | --- |
 | CI de especificação | Ativo | Job `OpenSpec` em `.github/workflows/ci.yml` |
 | CI .NET: formatação, build com avisos como erros, testes, pacotes vulneráveis e contêineres | Ativo | Job `.NET` no mesmo workflow |
-| CD em produção no Vercel | Ativo desde 2026-10-29 | `.github/workflows/cd.yml` |
+| CD em produção no Vercel | Ativo desde 2026-11-29, a cada merge e com a aprovação do responsável | Pipeline privado no Azure Pipelines (ADR 0006), fora deste repositório |
+| CD pelo GitHub Actions | Desligado desde 2026-11-29; publicou de 2026-10-29 a 2026-11-29 (ADR 0002) | `.github/workflows/cd.yml`, que só publica com `PUBLICAR_EM_PRODUCAO=true` |
 | Atualização de dependências | Ativo para GitHub Actions, NuGet e imagens Docker | `.github/dependabot.yml` |
+
+**Como a produção é publicada hoje (ADR 0006):** o pipeline privado repete os jobs `OpenSpec` e `.NET` do CI abaixo, que são os checks obrigatórios de cada PR. A cada merge na `main`, ele segue os passos descritos em "Entrega contínua": migrações, `vercel deploy --prod` com a Vercel CLI em versão fixa e `GET /health/live` em até 60 s. Cada publicação espera a aprovação do responsável no ambiente `producao`, uma de cada vez; sem ela, a produção segue na versão anterior. PRs e outras branches não publicam. Os segredos da publicação ficam num grupo de variáveis do pipeline privado, e os da aplicação, nas variáveis de ambiente do Vercel. Não há volta ao GitHub: para voltar uma versão, promova a publicação anterior no Vercel (seção "Rollback") ou publique de novo o commit anterior pelo pipeline.
 
 ## Integração contínua
 
@@ -27,7 +32,7 @@ O workflow `CI` roda em todo PR para a `main`, em push na `main` e sob demanda. 
 
 ## Entrega contínua
 
-No repositório público, o CD fica desligado por padrão: o job só publica com a variável de repositório `PUBLICAR_EM_PRODUCAO=true` e com os segredos do Environment `producao` descritos abaixo.
+> Histórico. O workflow `CD` publicou a produção de 2026-10-29 a 2026-11-29 (ADR 0002). Neste repositório, ele fica desligado: o job só publica com a variável de repositório `PUBLICAR_EM_PRODUCAO=true` e com os segredos do Environment `producao` descritos abaixo. Os passos são os mesmos que o pipeline privado segue hoje (ADR 0006).
 
 O workflow `CD` dispara quando o `CI` termina com sucesso em push na `main` (ou seja, depois de um merge). Para cada serviço, ele:
 
@@ -39,6 +44,8 @@ O workflow `CD` dispara quando o `CI` termina com sucesso em push na `main` (ou 
 PRs e outras branches não publicam: o CD só reage ao CI de push na `main`, e o `vercel.json` de cada serviço desliga o deploy pela integração Git do Vercel (`"git": { "deploymentEnabled": false }`).
 
 ## Configuração do Vercel
+
+> Os projetos, as variáveis e os domínios do Vercel continuam os mesmos. O token e os identificadores da publicação, descritos aqui no Environment `producao` do GitHub, passaram em 2026-11-29 para o grupo de variáveis do pipeline privado (ADR 0006), e o token do GitHub foi revogado.
 
 Configuração feita em 2026-10-29 no time **`agent-ecf`** (plano Hobby), com a conta de Kaio Macedo autenticada na Vercel CLI. O assistente executou os passos sem credenciais; o token é criado e cadastrado somente pelo responsável.
 
@@ -67,10 +74,12 @@ Se o primeiro deploy atribuir outro domínio de produção, atualizar a variáve
 
 ## Rotação do token
 
-1. Criar um token novo no Vercel.
-2. Atualizar o segredo com `gh secret set VERCEL_TOKEN --env producao --repo kaiosmacedo/Agente-ECF`.
-3. Disparar o `CI` na `main` (Actions → CI → Run workflow) e confirmar o `CD` verde.
+1. Criar um token novo no Vercel, com escopo no time `agent-ecf`.
+2. Colar o token no grupo de variáveis do pipeline privado (ADR 0006).
+3. Rodar o pipeline na `main` com a publicação em produção e confirmar a saúde dos dois serviços.
 4. Revogar o token antigo no Vercel.
+
+Até 2026-11-29, o segredo ficava no Environment `producao` deste repositório (`gh secret set VERCEL_TOKEN --env producao --repo kaiosmacedo/Agente-ECF`), e a conferência era o `CD` verde.
 
 ## Rollback
 
@@ -85,9 +94,9 @@ Cada banco tem dois segredos, com endereços diferentes, porque a trava da migra
 | Serviço | Segredo | Onde | Endereço |
 | --- | --- | --- | --- |
 | Api.Agente | `ConnectionStrings__Execucoes` | Vercel, projeto `agente-ecf-agente`, ambiente Production | Com pooling (`-pooler` no host) e pool pequeno |
-| Api.Agente | `CONEXAO_MIGRACAO_EXECUCOES` | GitHub Environment `producao` | Direto (sem `-pooler`) |
+| Api.Agente | `CONEXAO_MIGRACAO_EXECUCOES` | Grupo de variáveis do pipeline privado (até 2026-11-29, GitHub Environment `producao`) | Direto (sem `-pooler`) |
 | Api.RAG | `ConnectionStrings__Conhecimento` | Vercel, projeto `agente-ecf-rag`, ambiente Production | Com pooling (`-pooler` no host) e pool pequeno |
-| Api.RAG | `CONEXAO_MIGRACAO_CONHECIMENTO` | GitHub Environment `producao` | Direto (sem `-pooler`) |
+| Api.RAG | `CONEXAO_MIGRACAO_CONHECIMENTO` | Grupo de variáveis do pipeline privado (até 2026-11-29, GitHub Environment `producao`) | Direto (sem `-pooler`) |
 
 Os dois usam o formato do Npgsql, não o `postgresql://` que o Neon mostra por padrão. O serviço recusa a inicialização em outro formato, sem revelar o valor:
 
