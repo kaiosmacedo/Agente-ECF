@@ -7,7 +7,7 @@
 | Responsáveis | Kaio Macedo (decisão), assistente de IA (redação) |
 | Decisões pendentes resolvidas | DP-18 |
 | Princípios relacionados | P15, RA-01, RA-02, RA-09, SQ-03, SQ-06, SQ-07, SQ-08, SQ-11 |
-| Substitui / Substituído por | — |
+| Substitui / Substituído por | Decisões 3 a 5 substituídas pelo [ADR 0006](0006-ci-cd-no-azure-pipelines.md) em 2026-11-29; as decisões 1, 2 e 6 continuam valendo |
 
 ## Contexto
 
